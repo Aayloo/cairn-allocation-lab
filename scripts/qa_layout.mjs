@@ -232,6 +232,15 @@ try {
           const yearCells = document.querySelectorAll("#year-heatmap .heat-cell").length;
           const benchmarkComparisons = [...document.querySelectorAll("#year-heatmap small")]
             .filter((node) => node.textContent.includes("vs 60/40")).length;
+          document.querySelector('.sidebar [data-view-target="research"]').click();
+          await new Promise((resolve) => setTimeout(resolve, 120));
+          const ledgerEntries = document.querySelectorAll(".ledger-entry").length;
+          const ledgerFalsifiers = document.querySelectorAll("#ledger-falsifiers > div").length;
+          const versionItems = document.querySelectorAll(".version-item").length;
+          document.querySelector('[data-ledger-filter="review"]').click();
+          const reviewEntries = document.querySelectorAll(".ledger-entry").length;
+          const reviewPressed = document.querySelector('[data-ledger-filter="review"]').getAttribute("aria-pressed");
+          document.querySelector('[data-ledger-filter="all"]').click();
           document.querySelector('.sidebar [data-view-target="command"]').click();
           await new Promise((resolve) => setTimeout(resolve, 60));
           const trigger = document.querySelector("#command-trigger");
@@ -258,6 +267,11 @@ try {
             contributionGroups,
             yearCells,
             benchmarkComparisons,
+            ledgerEntries,
+            ledgerFalsifiers,
+            versionItems,
+            reviewEntries,
+            reviewPressed,
           };
         })()`,
       });
@@ -279,6 +293,11 @@ try {
         value.contributionGroups !== 4 ||
         value.yearCells !== 19 ||
         value.benchmarkComparisons !== 19 ||
+        value.ledgerEntries !== 4 ||
+        value.ledgerFalsifiers !== 4 ||
+        value.versionItems !== 1 ||
+        value.reviewEntries !== 2 ||
+        value.reviewPressed !== "true" ||
         value.workspaceChecks.some((check) => !check.visible || check.overflow || !check.heading)
       ) {
         throw new Error(`desktop interaction failed: ${JSON.stringify(value)}`);

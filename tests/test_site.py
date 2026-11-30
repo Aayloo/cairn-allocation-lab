@@ -114,3 +114,11 @@ def test_attribution_workspace_exposes_reconciliation_and_benchmark_comparison()
     assert 'id="attribution-reconciled-cagr"' in html
     assert 'id="contribution-groups"' in html
     assert "L1 TAA versus 60/40 by year" in html
+
+
+def test_research_workspace_exposes_filterable_decision_ledger():
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    assert 'id="research-ledger"' in html
+    assert 'id="ledger-falsifiers"' in html
+    assert 'id="version-history"' in html
+    assert 'data-ledger-filter="review"' in html

@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-30 — Research ledger
+
+- Added a curated, versioned ledger covering policy freeze, monthly decision,
+  benchmark review and attribution control.
+- Added filterable decision cards with evidence and explicit invalidation
+  conditions.
+- Added the active policy-version timeline and current falsification checklist.
+- Added ledger schema validation and artifact hashing.
+- Marked Research ledger complete and moved Scenario lab to Next.
+
 ## 2026-11-27 — Attribution reconciliation
 
 - Added an arithmetic-to-geometric attribution bridge from gross asset

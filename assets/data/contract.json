@@ -1,7 +1,7 @@
 {
   "contract": "cairn-results-v3",
   "schema": "configs/results.schema.json",
-  "build_id": "7bf2434ac409e5ca",
+  "build_id": "dc73c177b52217e2",
   "validation_rules": [
     "HKD base currency",
     "Long-only current weights",
@@ -41,6 +41,14 @@
     "configs/results.schema.json": {
       "sha256": "1739ad76548d6f9d4daabcab9c52892dd69a4084ca24fcfd5f0ce1b7ce4d4d21",
       "bytes": 1883
+    },
+    "configs/research_ledger.schema.json": {
+      "sha256": "f0365c5936caa1e2b839b0522cc33cd75dc6b0c964b04e5511967e14827fabbd",
+      "bytes": 654
+    },
+    "assets/data/research_ledger.json": {
+      "sha256": "70902d067eaeebf92e072860e1e9dd61fb86484fc9481cf81d65374f0595a61e",
+      "bytes": 3522
     },
     "assets/img/performance.png": {
       "sha256": "d1588b915ae95285305f8660a618c4275b00b523e20a29c8b8648e722b17334e",

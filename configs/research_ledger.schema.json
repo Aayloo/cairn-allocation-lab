@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aayloo.github.io/cairn-allocation-lab/configs/research_ledger.schema.json",
+  "title": "Cairn research ledger",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "generated_on",
+    "policy_version",
+    "entries",
+    "versions",
+    "current_falsifiers"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "cairn-ledger-v1"
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1
+    },
+    "versions": {
+      "type": "array",
+      "minItems": 1
+    },
+    "current_falsifiers": {
+      "type": "array",
+      "minItems": 1
+    }
+  }
+}

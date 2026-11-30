@@ -51,7 +51,8 @@ negative result visible rather than tuning the rules after seeing the answer.
   realised historical stress.
 - **Attribution** — contribution reconciliation, sleeve totals and calendar-year
   comparison with the 60/40 reference.
-- **Research** — hypothesis, decision record and falsification conditions.
+- **Research** — filterable decision ledger, policy-version history and explicit
+  falsification conditions.
 - **Evidence** — data lineage, result contract, artifact hashes and downloads.
 
 ## Research design

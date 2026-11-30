@@ -2411,6 +2411,224 @@ h1 {
   font-size: 0.72rem;
 }
 
+.research-ledger-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.55fr);
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.ledger-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 19px 0 8px;
+}
+
+.ledger-filters button {
+  min-height: 44px;
+  padding: 8px 13px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 160ms ease, background 160ms ease, border-color 160ms ease;
+}
+
+.ledger-filters button:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.ledger-filters button[aria-pressed="true"] {
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+  border-color: rgba(215, 180, 106, 0.3);
+}
+
+.ledger-list {
+  border-top: 1px solid var(--line);
+}
+
+.ledger-entry {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.ledger-entry-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  color: var(--faint);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+}
+
+.ledger-type,
+.ledger-status {
+  display: inline-flex;
+  min-height: 23px;
+  align-items: center;
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.ledger-type {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.ledger-status--active,
+.ledger-status--concluded {
+  color: var(--positive);
+  background: var(--positive-soft);
+  border-color: rgba(102, 215, 170, 0.2);
+}
+
+.ledger-status--closed {
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.ledger-entry h3 {
+  margin: 11px 0 5px;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 1.22rem;
+  font-weight: 500;
+}
+
+.ledger-entry > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.74rem;
+  line-height: 1.65;
+}
+
+.ledger-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 15px;
+}
+
+.ledger-detail-grid h4 {
+  margin: 0 0 7px;
+  color: var(--faint);
+  font-size: 0.59rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ledger-detail-grid ul {
+  display: grid;
+  gap: 5px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.ledger-detail-grid li {
+  position: relative;
+  padding-left: 13px;
+  color: var(--muted);
+  font-size: 0.66rem;
+  line-height: 1.5;
+}
+
+.ledger-detail-grid li::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--faint);
+  content: "·";
+}
+
+.ledger-empty {
+  padding: 26px 0;
+  color: var(--faint);
+  font-size: 0.72rem;
+}
+
+.version-ledger {
+  background:
+    radial-gradient(circle at 100% 0, rgba(215, 180, 106, 0.08), transparent 18rem),
+    var(--surface);
+}
+
+.version-ledger h2 {
+  margin: 8px 0 22px;
+  font-size: 1.55rem;
+  font-weight: 500;
+}
+
+.version-track {
+  position: relative;
+  display: grid;
+  gap: 18px;
+  padding-left: 22px;
+}
+
+.version-track::before {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 5px;
+  width: 1px;
+  background: var(--line-strong);
+  content: "";
+}
+
+.version-item {
+  position: relative;
+  padding: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.version-item::before {
+  position: absolute;
+  top: 16px;
+  left: -22px;
+  width: 9px;
+  height: 9px;
+  background: var(--accent);
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  content: "";
+}
+
+.version-item strong,
+.version-item span,
+.version-item small {
+  display: block;
+}
+
+.version-item strong {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
+.version-item span {
+  margin-top: 5px;
+  color: var(--text-soft);
+  font-size: 0.69rem;
+}
+
+.version-item small {
+  margin-top: 3px;
+  color: var(--faint);
+  font-size: 0.58rem;
+}
+
 .decision-record {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -2989,6 +3207,7 @@ h1 {
   .risk-analysis-grid,
   .attribution-grid,
   .research-grid,
+  .research-ledger-grid,
   .evidence-grid {
     grid-template-columns: 1fr;
   }
@@ -3014,6 +3233,10 @@ h1 {
 
   .decision-record {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ledger-detail-grid {
+    grid-template-columns: 1fr;
   }
 
   .decision-record div:nth-child(3) {

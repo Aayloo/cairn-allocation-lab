@@ -1,0 +1,89 @@
+{
+  "schema_version": "cairn-ledger-v1",
+  "generated_on": "2026-11-30",
+  "policy_version": "policy_v1",
+  "entries": [
+    {
+      "id": "policy-freeze-2026-10-30",
+      "date": "2026-10-30",
+      "type": "policy",
+      "status": "Active",
+      "title": "Freeze the initial strategic policy",
+      "summary": "Activate a 40% equity, 35% duration and credit, 15% real assets and 10% cash research policy before evaluating the tactical overlay.",
+      "evidence": [
+        "Policy weights sum to one and are long-only.",
+        "Targets use information through the prior month-end.",
+        "The policy file is versioned as policy_v1."
+      ],
+      "invalidation": [
+        "A documented liability or liquidity requirement makes the policy infeasible.",
+        "A new policy version is approved with a clear effective date."
+      ]
+    },
+    {
+      "id": "monthly-review-2026-10",
+      "date": "2026-10-30",
+      "type": "decision",
+      "status": "Closed",
+      "title": "Hold policy targets at the October review",
+      "summary": "All three equity sleeves remained above their 10-month trend thresholds, so no tactical equity reduction was triggered.",
+      "evidence": [
+        "US equity trend: 14.65%.",
+        "Developed ex-US equity trend: 14.82%.",
+        "Emerging-market equity trend: 16.19%."
+      ],
+      "invalidation": [
+        "A sleeve closes below its trend trigger at a future month-end.",
+        "The policy or signal implementation changes in a new version."
+      ]
+    },
+    {
+      "id": "full-sample-review-2026-11-27",
+      "date": "2026-11-27",
+      "type": "review",
+      "status": "Concluded",
+      "title": "Retain the negative benchmark result",
+      "summary": "The 60/40 reference earned a higher full-sample CAGR and Sharpe than the static policy, while L1 TAA reduced volatility without closing the return gap.",
+      "evidence": [
+        "L1 TAA annualised return: 5.20%.",
+        "60/40 annualised return: 8.43%.",
+        "L1 TAA volatility: 7.64% versus 9.60% for 60/40."
+      ],
+      "invalidation": [
+        "A pre-specified walk-forward test produces a different conclusion after cost.",
+        "A data correction materially changes the benchmark or policy history."
+      ]
+    },
+    {
+      "id": "attribution-control-2026-11-27",
+      "date": "2026-11-27",
+      "type": "review",
+      "status": "Concluded",
+      "title": "Reconcile contribution with compounded return",
+      "summary": "The attribution bridge closes from gross asset contribution through annualised cost and compounding residual to the reported CAGR.",
+      "evidence": [
+        "Contribution identity error is zero to contract tolerance.",
+        "Group contributions reconcile to the asset-level total.",
+        "Yearly returns are stored for every comparison strategy."
+      ],
+      "invalidation": [
+        "The result contract or return-accounting convention changes.",
+        "A contribution identity fails in regression tests."
+      ]
+    }
+  ],
+  "versions": [
+    {
+      "version": "policy_v1",
+      "date": "2026-10-30",
+      "status": "Active",
+      "label": "Initial public research policy"
+    }
+  ],
+  "current_falsifiers": [
+    "Walk-forward results show no drawdown benefit after cost.",
+    "The apparent improvement disappears under a different FX or benchmark convention.",
+    "The trend rule changes too often to be practical or explainable.",
+    "Risk concentration grows beyond the mandate despite lower volatility."
+  ]
+}

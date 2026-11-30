@@ -609,6 +609,96 @@
     return typeof value === "string" && value.length > 12 ? `${value.slice(0, 12)}…` : value || "—";
   }
 
+  let researchLedger = null;
+  let ledgerFilter = "all";
+
+  function renderLedgerFalsifiers() {
+    const container = document.querySelector("#ledger-falsifiers");
+    if (!container || !researchLedger) return;
+    container.innerHTML = researchLedger.current_falsifiers.map((condition, index) => `
+      <div><span>${String(index + 1).padStart(2, "0")}</span><p>${condition}</p></div>
+    `).join("");
+  }
+
+  function renderVersionHistory() {
+    const container = document.querySelector("#version-history");
+    if (!container || !researchLedger) return;
+    container.innerHTML = researchLedger.versions.map((version) => `
+      <div class="version-item">
+        <strong>${version.version}</strong>
+        <span>${version.label}</span>
+        <small>${version.date} · ${version.status}</small>
+      </div>
+    `).join("");
+  }
+
+  function renderLedgerEntries() {
+    const container = document.querySelector("#research-ledger");
+    const empty = document.querySelector("#ledger-empty");
+    const count = document.querySelector("#ledger-count");
+    if (!container || !researchLedger) return;
+    const entries = researchLedger.entries.filter(
+      (entry) => ledgerFilter === "all" || entry.type === ledgerFilter
+    );
+    if (count) {
+      count.textContent = `${entries.length} of ${researchLedger.entries.length}`;
+    }
+    if (empty) empty.hidden = entries.length > 0;
+    container.innerHTML = entries.map((entry) => {
+      const statusClass = `ledger-status--${entry.status.toLowerCase()}`;
+      return `
+        <article class="ledger-entry" aria-labelledby="ledger-${entry.id}">
+          <div class="ledger-entry-head">
+            <span>${entry.date}</span>
+            <span class="ledger-type">${entry.type}</span>
+            <span class="ledger-status ${statusClass}">${entry.status}</span>
+          </div>
+          <h3 id="ledger-${entry.id}">${entry.title}</h3>
+          <p>${entry.summary}</p>
+          <div class="ledger-detail-grid">
+            <section>
+              <h4>Evidence</h4>
+              <ul>${entry.evidence.map((item) => `<li>${item}</li>`).join("")}</ul>
+            </section>
+            <section>
+              <h4>Would overturn</h4>
+              <ul>${entry.invalidation.map((item) => `<li>${item}</li>`).join("")}</ul>
+            </section>
+          </div>
+        </article>
+      `;
+    }).join("");
+  }
+
+  function setLedgerFilter(filter) {
+    ledgerFilter = filter;
+    document.querySelectorAll("[data-ledger-filter]").forEach((button) => {
+      const active = button.dataset.ledgerFilter === filter;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    renderLedgerEntries();
+  }
+
+  async function loadResearchLedger() {
+    const count = document.querySelector("#ledger-count");
+    try {
+      const response = await fetch("assets/data/research_ledger.json");
+      if (!response.ok) throw new Error("Research ledger is unavailable.");
+      researchLedger = await response.json();
+      renderLedgerFalsifiers();
+      renderVersionHistory();
+      renderLedgerEntries();
+    } catch {
+      if (count) count.textContent = "Unavailable";
+      const empty = document.querySelector("#ledger-empty");
+      if (empty) {
+        empty.hidden = false;
+        empty.textContent = "The research ledger could not be loaded.";
+      }
+    }
+  }
+
   async function loadDataContract() {
     const status = document.querySelector("#contract-status");
     try {
@@ -1012,6 +1102,10 @@
   renderStaticModules();
   initializeAllocationBuilder();
   loadDataContract();
+  loadResearchLedger();
+  document.querySelectorAll("[data-ledger-filter]").forEach((button) => {
+    button.addEventListener("click", () => setLedgerFilter(button.dataset.ledgerFilter));
+  });
   const initialWorkspace = window.location.hash.replace("#", "");
   showWorkspace(workspaceNames[initialWorkspace] ? initialWorkspace : "command", { updateHash: false });
 

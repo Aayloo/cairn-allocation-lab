@@ -30,6 +30,7 @@ from l1.analytics import (
 from l1.backtest import build_targets, make_research_frame, simulate, summarize
 from l1.contract import CONTRACT_VERSION, validate_results, write_artifact_contract
 from l1.data import load_prices, write_data_manifest
+from l1.ledger import validate_research_ledger
 from l1.risk import concentration_summary, risk_to_capital
 
 
@@ -46,6 +47,10 @@ def latest_signals(monthly_prices: pd.DataFrame, lookback: int) -> pd.Series:
 
 def main() -> None:
     config = json.loads((ROOT / "configs" / "policy_v1.json").read_text(encoding="utf-8"))
+    ledger = json.loads(
+        (ROOT / "assets" / "data" / "research_ledger.json").read_text(encoding="utf-8")
+    )
+    validate_research_ledger(ledger)
     tickers = list(config["tickers"])
     policy = config["policy_weights"]
     cost_bps = float(config["transaction_cost_bps"])
@@ -196,6 +201,8 @@ def main() -> None:
             data_dir / "results.js",
             ROOT / "configs" / "policy_v1.json",
             ROOT / "configs" / "results.schema.json",
+            ROOT / "configs" / "research_ledger.schema.json",
+            ROOT / "assets" / "data" / "research_ledger.json",
             image_dir / "performance.png",
             image_dir / "risk-return.png",
             image_dir / "drawdown.png",

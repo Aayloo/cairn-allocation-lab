@@ -731,32 +731,39 @@
             </article>
             <article class="panel">
               <span class="panel-kicker">What would change the conclusion</span>
-              <div class="falsify-list">
-                <div><span>01</span><p>Walk-forward results show no drawdown benefit after cost.</p></div>
-                <div><span>02</span><p>The apparent improvement disappears with a different FX or benchmark convention.</p></div>
-                <div><span>03</span><p>The trend rule changes too often to be practical or explainable.</p></div>
-                <div><span>04</span><p>Risk concentration grows beyond the mandate despite lower volatility.</p></div>
-              </div>
+              <div class="falsify-list" id="ledger-falsifiers"></div>
             </article>
           </div>
 
-          <article class="panel">
-            <div class="panel-head">
-              <div>
-                <span class="panel-kicker">Decision record</span>
-                <h2>October 2026 allocation review</h2>
+          <div class="research-ledger-grid">
+            <article class="panel research-ledger-panel">
+              <div class="panel-head">
+                <div>
+                  <span class="panel-kicker">Decision ledger</span>
+                  <h2>What was decided, why, and what would overturn it</h2>
+                </div>
+                <span class="signal-chip signal-chip--neutral" id="ledger-count">Loading</span>
               </div>
-              <span class="signal-chip signal-chip--positive">No change</span>
-            </div>
-            <div class="decision-record">
-              <div><span>Signal date</span><strong>2026-10-30</strong></div>
-              <div><span>Execution date</span><strong>Next trading day</strong></div>
-              <div><span>Trigger</span><strong>None</strong></div>
-              <div><span>Action</span><strong>Hold policy targets</strong></div>
-              <div><span>Version</span><strong data-result="version" data-format="text">—</strong></div>
-              <div><span>State</span><strong>Open until next review</strong></div>
-            </div>
-          </article>
+              <div class="ledger-filters" aria-label="Filter research ledger">
+                <button class="is-active" type="button" data-ledger-filter="all" aria-pressed="true">All</button>
+                <button type="button" data-ledger-filter="policy" aria-pressed="false">Policy</button>
+                <button type="button" data-ledger-filter="decision" aria-pressed="false">Decision</button>
+                <button type="button" data-ledger-filter="review" aria-pressed="false">Review</button>
+              </div>
+              <div class="ledger-list" id="research-ledger"></div>
+              <p class="ledger-empty" id="ledger-empty" hidden>No decisions match this filter.</p>
+            </article>
+
+            <aside class="panel version-ledger">
+              <span class="panel-kicker">Policy versions</span>
+              <h2>Immutable research history</h2>
+              <div class="version-track" id="version-history"></div>
+              <div class="callout callout--warn">
+                <svg aria-hidden="true"><use href="#icon-info"/></svg>
+                <p>Only one policy version is active. A changed rule requires a new version and a dated ledger entry.</p>
+              </div>
+            </aside>
+          </div>
 
           <article class="panel roadmap-preview">
             <div class="panel-head">
