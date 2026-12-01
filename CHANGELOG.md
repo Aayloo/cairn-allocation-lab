@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-01 — Scenario lab
+
+- Added a deterministic linear scenario engine with explicit equity beta,
+  duration, credit-spread and unhedged FX assumptions.
+- Added rate, equity, credit, FX and combined scenario presets.
+- Added per-asset total shocks, FX effects and portfolio contributions.
+- Added the model version, dominant contributor and limitation disclosure to the
+  Risk workspace.
+- Upgraded the public result contract with scenario-model specifications.
+- Marked Scenario lab complete and moved Explain layer to Next.
+
 ## 2026-11-30 — Research ledger
 
 - Added a curated, versioned ledger covering policy freeze, monthly decision,

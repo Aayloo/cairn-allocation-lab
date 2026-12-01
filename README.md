@@ -48,7 +48,7 @@ negative result visible rather than tuning the rules after seeing the answer.
 - **Allocation** — interactive policy/current drafts, constraint checks and
   estimated rebalance cost.
 - **Risk** — capital versus variance contribution, concentration diagnostics and
-  realised historical stress.
+  realised historical stress plus an assumption-explicit scenario lab.
 - **Attribution** — contribution reconciliation, sleeve totals and calendar-year
   comparison with the 60/40 reference.
 - **Research** — filterable decision ledger, policy-version history and explicit

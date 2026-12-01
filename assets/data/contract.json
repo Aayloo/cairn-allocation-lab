@@ -1,7 +1,7 @@
 {
-  "contract": "cairn-results-v3",
+  "contract": "cairn-results-v4",
   "schema": "configs/results.schema.json",
-  "build_id": "dc73c177b52217e2",
+  "build_id": "aded275d045d47d4",
   "validation_rules": [
     "HKD base currency",
     "Long-only current weights",
@@ -27,20 +27,20 @@
       "bytes": 220
     },
     "assets/data/results.json": {
-      "sha256": "1c58e004a33cb3131805e5dbcdb5bdb3260b0ad04e7672e17396cfa36f60ea90",
-      "bytes": 6400
+      "sha256": "c35c310fd171fe1fb7c3a4435a7fed489fbe747e8a23b2ae78131b7c5bc392a3",
+      "bytes": 8043
     },
     "assets/data/results.js": {
-      "sha256": "17fb7c5cdc8312ec8d9cb5fdbbbec46d900632c22143884cd8d2973794e28efb",
-      "bytes": 6428
+      "sha256": "d045aa527dda3811619ae9b2fbdf56615cbb9939d279f1c6145423761d471530",
+      "bytes": 8071
     },
     "configs/policy_v1.json": {
       "sha256": "39625811152b35fefb42730363307dc2af6c47d8ed3903926cb546d20e8181f6",
       "bytes": 892
     },
     "configs/results.schema.json": {
-      "sha256": "1739ad76548d6f9d4daabcab9c52892dd69a4084ca24fcfd5f0ce1b7ce4d4d21",
-      "bytes": 1883
+      "sha256": "1414aafe6f74f2eedf7f1860b9599703feffb9bfa6756bcfb192c7f071900552",
+      "bytes": 2075
     },
     "configs/research_ledger.schema.json": {
       "sha256": "f0365c5936caa1e2b839b0522cc33cd75dc6b0c964b04e5511967e14827fabbd",

@@ -699,6 +699,122 @@
     }
   }
 
+  const scenarioPresets = {
+    baseline: { equity: 0, rate: 0, credit: 0, fx: 0 },
+    rates: { equity: 0, rate: 100, credit: 0, fx: 0 },
+    equity: { equity: -20, rate: 0, credit: 0, fx: 0 },
+    credit: { equity: 0, rate: 0, credit: 150, fx: 0 },
+    fx: { equity: 0, rate: 0, credit: 0, fx: 5 },
+    combined: { equity: -15, rate: -50, credit: 200, fx: 3 },
+  };
+  let scenarioValues = { ...scenarioPresets.baseline };
+
+  function setScenarioControl(key, value) {
+    scenarioValues[key] = Number(value);
+    document.querySelectorAll(`[data-scenario-range="${key}"], [data-scenario-input="${key}"]`).forEach((input) => {
+      input.value = String(value);
+    });
+  }
+
+  function calculateScenario() {
+    const model = results.scenario_model;
+    if (!model) return null;
+    const weights = results.latest_weights || {};
+    const equityShock = scenarioValues.equity / 100;
+    const rateShock = scenarioValues.rate / 10_000;
+    const creditShock = scenarioValues.credit / 10_000;
+    const fxShock = scenarioValues.fx / 100;
+    const assets = {};
+    Object.entries(weights).forEach(([ticker, weight]) => {
+      const spec = model.assets?.[ticker] || {};
+      const equityEffect = Number(spec.equity_beta || 0) * equityShock;
+      const rateEffect = -Number(spec.duration_years || 0) * rateShock;
+      const creditEffect = -Number(spec.spread_duration || 0) * creditShock;
+      const localReturn = equityEffect + rateEffect + creditEffect;
+      const fxEffect = fxShock * Number(spec.fx_exposure || 0);
+      const totalReturn = (1 + localReturn) * (1 + fxEffect) - 1;
+      assets[ticker] = {
+        weight: Number(weight),
+        equityEffect,
+        rateEffect,
+        creditEffect,
+        localReturn,
+        fxEffect,
+        totalReturn,
+        contribution: Number(weight) * totalReturn,
+      };
+    });
+    const impact = Object.values(assets).reduce((sum, item) => sum + item.contribution, 0);
+    const driverEntry = Object.entries(assets)
+      .sort((a, b) => Math.abs(b[1].contribution) - Math.abs(a[1].contribution))[0];
+    return {
+      impact,
+      driver: driverEntry && Math.abs(driverEntry[1].contribution) > 1e-10 ? driverEntry[0] : null,
+      assets,
+    };
+  }
+
+  function renderScenario() {
+    const calculation = calculateScenario();
+    if (!calculation) return;
+    const impact = document.querySelector("#scenario-impact");
+    if (impact) {
+      impact.textContent = signedPercent(calculation.impact);
+      impact.classList.toggle("is-negative", calculation.impact < -1e-10);
+      impact.classList.toggle("is-positive", calculation.impact > 1e-10);
+    }
+    const driver = document.querySelector("#scenario-driver");
+    if (driver) {
+      driver.textContent = calculation.driver
+        ? `${calculation.driver} · ${signedPercent(calculation.assets[calculation.driver].contribution)}`
+        : "No active shock";
+    }
+    const modelVersion = document.querySelector("#scenario-model-version");
+    if (modelVersion) modelVersion.textContent = results.scenario_model?.version || "—";
+    const limitations = document.querySelector("#scenario-limitations");
+    if (limitations && results.scenario_model?.limitations) {
+      limitations.textContent = results.scenario_model.limitations.join(" ");
+    }
+
+    const table = document.querySelector("#scenario-table");
+    if (!table) return;
+    table.innerHTML = Object.entries(calculation.assets).map(([ticker, item]) => {
+      const tone = item.contribution > 0 ? "is-positive" : item.contribution < 0 ? "is-negative" : "";
+      return `
+        <div class="scenario-row">
+          <span class="scenario-asset">
+            <strong>${results.ticker_labels?.[ticker] || ticker}</strong>
+            <small>${ticker} · ${format(item.weight, "percent")}</small>
+          </span>
+          <span class="scenario-total ${tone}">${signedPercent(item.totalReturn)}</span>
+          <span class="scenario-contribution ${tone}">${signedPercent(item.contribution)}</span>
+          <span>${signedPercent(item.fxEffect)}</span>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function setScenarioPreset(name) {
+    const preset = scenarioPresets[name];
+    if (!preset) return;
+    Object.entries(preset).forEach(([key, value]) => setScenarioControl(key, value));
+    renderScenario();
+  }
+
+  function initializeScenarioLab() {
+    document.querySelectorAll("[data-scenario-range], [data-scenario-input]").forEach((input) => {
+      input.addEventListener("input", () => {
+        const key = input.dataset.scenarioRange || input.dataset.scenarioInput;
+        setScenarioControl(key, Number(input.value) || 0);
+        renderScenario();
+      });
+    });
+    document.querySelectorAll("[data-scenario-preset]").forEach((button) => {
+      button.addEventListener("click", () => setScenarioPreset(button.dataset.scenarioPreset));
+    });
+    renderScenario();
+  }
+
   async function loadDataContract() {
     const status = document.querySelector("#contract-status");
     try {
@@ -1101,6 +1217,7 @@
   renderPrimitiveResults();
   renderStaticModules();
   initializeAllocationBuilder();
+  initializeScenarioLab();
   loadDataContract();
   loadResearchLedger();
   document.querySelectorAll("[data-ledger-filter]").forEach((button) => {

@@ -225,6 +225,15 @@ try {
           const riskRows = document.querySelectorAll(".risk-decomposition-row").length;
           const effectiveRiskAssets = document.querySelector("#effective-risk-assets").textContent.trim();
           const stressCards = document.querySelectorAll(".stress-card").length;
+          document.querySelector('[data-scenario-preset="rates"]').click();
+          await new Promise((resolve) => setTimeout(resolve, 50));
+          const rateScenarioImpact = document.querySelector("#scenario-impact").textContent.trim();
+          const rateScenarioDriver = document.querySelector("#scenario-driver").textContent.trim();
+          const scenarioRows = document.querySelectorAll(".scenario-row").length;
+          document.querySelector('[data-scenario-preset="fx"]').click();
+          await new Promise((resolve) => setTimeout(resolve, 50));
+          const fxScenarioImpact = document.querySelector("#scenario-impact").textContent.trim();
+          document.querySelector('[data-scenario-preset="baseline"]').click();
           document.querySelector('.sidebar [data-view-target="attribution"]').click();
           await new Promise((resolve) => setTimeout(resolve, 60));
           const attributionStatus = document.querySelector("#attribution-identity-status").textContent.trim();
@@ -263,6 +272,10 @@ try {
             riskRows,
             effectiveRiskAssets,
             stressCards,
+            rateScenarioImpact,
+            rateScenarioDriver,
+            scenarioRows,
+            fxScenarioImpact,
             attributionStatus,
             contributionGroups,
             yearCells,
@@ -289,6 +302,10 @@ try {
         value.riskRows !== 8 ||
         value.effectiveRiskAssets === "—" ||
         value.stressCards !== 5 ||
+        !value.rateScenarioImpact.startsWith("-") ||
+        !value.rateScenarioDriver.startsWith("IEF") ||
+        value.scenarioRows !== 8 ||
+        value.fxScenarioImpact !== "+5.0%" ||
         value.attributionStatus !== "Identity closed" ||
         value.contributionGroups !== 4 ||
         value.yearCells !== 19 ||

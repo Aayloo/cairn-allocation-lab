@@ -1,5 +1,5 @@
 {
-  "contract_version": "cairn-results-v3",
+  "contract_version": "cairn-results-v4",
   "as_of": "2026-10-31",
   "market_data_through": "2026-10-30",
   "start": "2008-06-30",
@@ -253,6 +253,66 @@
       "2025": 0.216327,
       "2026": 0.114655
     }
+  },
+  "scenario_model": {
+    "version": "cairn-scenario-v1",
+    "assumption_basis": "Illustrative linear sensitivities; not security-level pricing models.",
+    "portfolio_weights": "current public paper-portfolio weights",
+    "assets": {
+      "SPY": {
+        "equity_beta": 1.0,
+        "duration_years": 0.0,
+        "spread_duration": 0.0,
+        "fx_exposure": 1.0
+      },
+      "VEA": {
+        "equity_beta": 1.0,
+        "duration_years": 0.0,
+        "spread_duration": 0.0,
+        "fx_exposure": 1.0
+      },
+      "EEM": {
+        "equity_beta": 1.0,
+        "duration_years": 0.0,
+        "spread_duration": 0.0,
+        "fx_exposure": 1.0
+      },
+      "IEF": {
+        "equity_beta": 0.0,
+        "duration_years": 7.5,
+        "spread_duration": 0.0,
+        "fx_exposure": 1.0
+      },
+      "LQD": {
+        "equity_beta": 0.0,
+        "duration_years": 7.0,
+        "spread_duration": 6.0,
+        "fx_exposure": 1.0
+      },
+      "GLD": {
+        "equity_beta": 0.0,
+        "duration_years": 0.0,
+        "spread_duration": 0.0,
+        "fx_exposure": 1.0
+      },
+      "DBC": {
+        "equity_beta": 0.0,
+        "duration_years": 0.0,
+        "spread_duration": 0.0,
+        "fx_exposure": 1.0
+      },
+      "BIL": {
+        "equity_beta": 0.0,
+        "duration_years": 0.1,
+        "spread_duration": 0.0,
+        "fx_exposure": 1.0
+      }
+    },
+    "limitations": [
+      "Duration and spread sensitivities are fixed assumptions.",
+      "No convexity, liquidity, tax, financing or second-order cross-asset effects.",
+      "FX exposure is unhedged because every public proxy is USD-denominated."
+    ]
   },
   "ticker_labels": {
     "SPY": "US large-cap equity",

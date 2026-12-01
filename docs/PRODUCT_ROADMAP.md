@@ -12,8 +12,8 @@ reproducible artifact and a passing test surface.
 | Risk | Complete | Capital-versus-risk analysis | risk decomposition, concentration diagnostics and stress tests |
 | Attribution | Complete | Return and risk explanation | contribution reconciliation, yearly heatmap and benchmark gap |
 | Research ledger | Complete | Decision history and falsifiability | decision cards, invalidation conditions and version history |
-| Scenario lab | Next | Constraint-aware shocks | rate, equity, credit and FX scenario calculations |
-| Explain layer | Planned | Deterministic research narration | provenance labels and report generation without invented metrics |
+| Scenario lab | Complete | Constraint-aware shocks | rate, equity, credit and FX scenario calculations |
+| Explain layer | Next | Deterministic research narration | provenance labels and report generation without invented metrics |
 | Export pack | Planned | Portfolio and committee artifacts | Excel, PDF memo, CSV downloads and accessibility review |
 | Release quality | Planned | Reproducible public product | CI, screenshots, product walkthrough and tagged release |
 

@@ -122,3 +122,11 @@ def test_research_workspace_exposes_filterable_decision_ledger():
     assert 'id="ledger-falsifiers"' in html
     assert 'id="version-history"' in html
     assert 'data-ledger-filter="review"' in html
+
+
+def test_risk_workspace_exposes_constraint_aware_scenario_controls():
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    assert 'data-scenario-preset="rates"' in html
+    assert 'data-scenario-input="equity"' in html
+    assert 'id="scenario-impact"' in html
+    assert 'id="scenario-table"' in html

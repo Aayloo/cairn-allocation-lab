@@ -10,7 +10,7 @@ from typing import Any
 import pandas as pd
 
 
-CONTRACT_VERSION = "cairn-results-v3"
+CONTRACT_VERSION = "cairn-results-v4"
 TEXT_SUFFIXES = {".css", ".csv", ".html", ".js", ".json", ".md", ".toml", ".txt", ".xml"}
 REQUIRED_METRICS = ("L1 SAA", "L1 TAA", "60/40", "Equal weight")
 REQUIRED_METRIC_FIELDS = (
@@ -122,6 +122,12 @@ def validate_results(results: dict[str, Any]) -> None:
         raise ValueError("Group contributions are missing.")
     if not isinstance(results.get("yearly_returns_by_strategy"), dict):
         raise ValueError("Yearly strategy returns are missing.")
+
+    scenario = results.get("scenario_model")
+    if not isinstance(scenario, dict) or not scenario.get("version"):
+        raise ValueError("Scenario model is missing.")
+    if set(scenario.get("assets", {})) != set(weights):
+        raise ValueError("Scenario assumptions must cover the portfolio universe.")
 
 
 def write_artifact_contract(

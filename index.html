@@ -594,6 +594,80 @@
               separate scenario engine.
             </p>
           </article>
+
+          <article class="panel scenario-lab" aria-labelledby="scenario-title">
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker">Scenario lab</span>
+                <h2 id="scenario-title">Stress the current portfolio with explicit assumptions</h2>
+              </div>
+              <span class="signal-chip signal-chip--pending">Hypothetical</span>
+            </div>
+
+            <div class="scenario-presets" aria-label="Scenario presets">
+              <button type="button" data-scenario-preset="baseline">Baseline</button>
+              <button type="button" data-scenario-preset="rates">Rates +100 bp</button>
+              <button type="button" data-scenario-preset="equity">Equity −20%</button>
+              <button type="button" data-scenario-preset="credit">Credit +150 bp</button>
+              <button type="button" data-scenario-preset="fx">USD +5%</button>
+              <button type="button" data-scenario-preset="combined">Combined risk-off</button>
+            </div>
+
+            <div class="scenario-layout">
+              <div class="scenario-controls">
+                <div class="scenario-control">
+                  <label for="scenario-equity">Equity shock</label>
+                  <div class="scenario-control-inputs">
+                    <input type="range" id="scenario-equity-range" min="-50" max="20" step="1" value="0" data-scenario-range="equity">
+                    <span class="scenario-number"><input id="scenario-equity" type="number" min="-50" max="20" step="1" value="0" inputmode="decimal" data-scenario-input="equity"><span>%</span></span>
+                  </div>
+                </div>
+                <div class="scenario-control">
+                  <label for="scenario-rate">Parallel rate shock</label>
+                  <div class="scenario-control-inputs">
+                    <input type="range" id="scenario-rate-range" min="-300" max="300" step="25" value="0" data-scenario-range="rate">
+                    <span class="scenario-number"><input id="scenario-rate" type="number" min="-300" max="300" step="25" value="0" inputmode="decimal" data-scenario-input="rate"><span>bp</span></span>
+                  </div>
+                </div>
+                <div class="scenario-control">
+                  <label for="scenario-credit">Credit spread shock</label>
+                  <div class="scenario-control-inputs">
+                    <input type="range" id="scenario-credit-range" min="-300" max="300" step="25" value="0" data-scenario-range="credit">
+                    <span class="scenario-number"><input id="scenario-credit" type="number" min="-300" max="300" step="25" value="0" inputmode="decimal" data-scenario-input="credit"><span>bp</span></span>
+                  </div>
+                </div>
+                <div class="scenario-control">
+                  <label for="scenario-fx">USD / HKD shock</label>
+                  <div class="scenario-control-inputs">
+                    <input type="range" id="scenario-fx-range" min="-10" max="10" step="0.5" value="0" data-scenario-range="fx">
+                    <span class="scenario-number"><input id="scenario-fx" type="number" min="-10" max="10" step="0.5" value="0" inputmode="decimal" data-scenario-input="fx"><span>%</span></span>
+                  </div>
+                </div>
+              </div>
+
+              <aside class="scenario-result" aria-live="polite">
+                <span>Estimated HKD portfolio impact</span>
+                <strong id="scenario-impact">0.00%</strong>
+                <div>
+                  <span>Largest contributor</span>
+                  <strong id="scenario-driver">None</strong>
+                </div>
+                <div>
+                  <span>Model</span>
+                  <strong id="scenario-model-version">—</strong>
+                </div>
+              </aside>
+            </div>
+
+            <div class="scenario-table-head" aria-hidden="true">
+              <span>Asset</span><span>Total shock</span><span>Contribution</span><span>FX effect</span>
+            </div>
+            <div class="scenario-table" id="scenario-table"></div>
+            <p class="panel-copy panel-copy--small" id="scenario-limitations">
+              Scenario outputs use illustrative linear duration, spread and FX
+              sensitivities. They are not forecasts or trading recommendations.
+            </p>
+          </article>
         </section>
 
         <section class="workspace" id="attribution" data-view-panel hidden>

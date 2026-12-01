@@ -19,11 +19,12 @@
     "risk_diagnostics",
     "attribution_summary",
     "contribution_groups",
-    "yearly_returns_by_strategy"
+    "yearly_returns_by_strategy",
+    "scenario_model"
   ],
   "properties": {
     "contract_version": {
-      "const": "cairn-results-v3"
+      "const": "cairn-results-v4"
     },
     "base_currency": {
       "const": "HKD"
@@ -76,6 +77,15 @@
         "compounding_residual",
         "reconciled_cagr",
         "identity_error"
+      ]
+    },
+    "scenario_model": {
+      "type": "object",
+      "required": [
+        "version",
+        "assumption_basis",
+        "assets",
+        "limitations"
       ]
     }
   }

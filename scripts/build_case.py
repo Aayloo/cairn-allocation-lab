@@ -32,6 +32,7 @@ from l1.contract import CONTRACT_VERSION, validate_results, write_artifact_contr
 from l1.data import load_prices, write_data_manifest
 from l1.ledger import validate_research_ledger
 from l1.risk import concentration_summary, risk_to_capital
+from l1.scenario import build_scenario_model
 
 
 def constant_targets(
@@ -54,6 +55,7 @@ def main() -> None:
     tickers = list(config["tickers"])
     policy = config["policy_weights"]
     cost_bps = float(config["transaction_cost_bps"])
+    scenario_model = build_scenario_model(tickers)
 
     raw = load_prices(ROOT / "data" / "public_prices.csv")
     monthly, returns = make_research_frame(
@@ -172,6 +174,7 @@ def main() -> None:
         "signals": signals.to_dict(),
         "yearly_returns": yearly_returns,
         "yearly_returns_by_strategy": yearly_strategy_returns,
+        "scenario_model": scenario_model,
         "ticker_labels": config["tickers"],
         "notes": {
             "return_basis": "Adjusted-close total return, translated from USD to HKD without hedging.",
