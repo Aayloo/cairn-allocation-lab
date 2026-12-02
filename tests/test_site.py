@@ -130,3 +130,10 @@ def test_risk_workspace_exposes_constraint_aware_scenario_controls():
     assert 'data-scenario-input="equity"' in html
     assert 'id="scenario-impact"' in html
     assert 'id="scenario-table"' in html
+
+
+def test_research_workspace_exposes_deterministic_brief():
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    assert 'id="research-brief-sections"' in html
+    assert 'id="copy-research-brief"' in html
+    assert "deterministic-template" not in html

@@ -1,0 +1,132 @@
+{
+  "schema_version": "cairn-brief-v1",
+  "as_of": "2026-10-30",
+  "policy_version": "policy_v1",
+  "result_contract": "cairn-results-v4",
+  "narrative_mode": "deterministic-template",
+  "sections": [
+    {
+      "id": "decision",
+      "title": "Current decision",
+      "summary": "The active research policy is policy_v1. The latest recorded monthly review on 2026-10-30 held policy targets because all three equity trend signals were positive.",
+      "facts": [
+        {
+          "label": "Policy",
+          "value": "policy_v1",
+          "source": "assets/data/research_ledger.json#versions"
+        },
+        {
+          "label": "Latest review",
+          "value": "2026-10-30",
+          "source": "assets/data/research_ledger.json#entries"
+        }
+      ],
+      "sources": [
+        "assets/data/research_ledger.json#entries",
+        "assets/data/research_ledger.json#versions"
+      ]
+    },
+    {
+      "id": "performance",
+      "title": "What the evidence says",
+      "summary": "L1 TAA earned 5.20% annualised with 7.64% volatility and a -23.32% maximum drawdown. The 60/40 reference earned 8.43% and achieved a Sharpe ratio of 0.894 versus 0.703 for L1 TAA.",
+      "facts": [
+        {
+          "label": "L1 TAA CAGR",
+          "value": "5.20%",
+          "source": "assets/data/results.json#metrics.L1 TAA.cagr"
+        },
+        {
+          "label": "60/40 CAGR",
+          "value": "8.43%",
+          "source": "assets/data/results.json#metrics.60/40.cagr"
+        },
+        {
+          "label": "L1 TAA Sharpe",
+          "value": "0.703",
+          "source": "assets/data/results.json#metrics.L1 TAA.sharpe"
+        }
+      ],
+      "sources": [
+        "assets/data/results.json#metrics"
+      ]
+    },
+    {
+      "id": "risk",
+      "title": "Primary risk concentration",
+      "summary": "Equity represents 39.42% of capital but 60.88% of modelled variance. SPY is the largest single risk contributor at 27.46%. Absolute-risk concentration implies 5.65 effective risk assets.",
+      "facts": [
+        {
+          "label": "Equity capital",
+          "value": "39.42%",
+          "source": "assets/data/results.json#latest_weights"
+        },
+        {
+          "label": "Equity risk",
+          "value": "60.88%",
+          "source": "assets/data/results.json#risk_contribution"
+        },
+        {
+          "label": "Largest risk",
+          "value": "SPY",
+          "source": "assets/data/results.json#risk_diagnostics"
+        }
+      ],
+      "sources": [
+        "assets/data/results.json#risk_contribution",
+        "assets/data/results.json#risk_diagnostics"
+      ]
+    },
+    {
+      "id": "reconciliation",
+      "title": "Cost and attribution control",
+      "summary": "Gross asset contribution is 5.41%. Annualised cost is 0.04%, net arithmetic return is 5.38%, and the compounding residual is -0.18%. The bridge closes to reported CAGR without an unexplained residual.",
+      "facts": [
+        {
+          "label": "Annualised cost",
+          "value": "0.04%",
+          "source": "assets/data/results.json#attribution_summary.annual_cost"
+        },
+        {
+          "label": "Identity error",
+          "value": "-0.0e+00",
+          "source": "assets/data/results.json#attribution_summary.identity_error"
+        }
+      ],
+      "sources": [
+        "assets/data/results.json#attribution_summary"
+      ]
+    },
+    {
+      "id": "falsifiers",
+      "title": "Evidence that would overturn the thesis",
+      "summary": "The thesis remains provisional until the following conditions are tested.",
+      "facts": [
+        {
+          "label": "Condition 1",
+          "value": "Walk-forward results show no drawdown benefit after cost.",
+          "source": "assets/data/research_ledger.json#current_falsifiers"
+        },
+        {
+          "label": "Condition 2",
+          "value": "The apparent improvement disappears under a different FX or benchmark convention.",
+          "source": "assets/data/research_ledger.json#current_falsifiers"
+        },
+        {
+          "label": "Condition 3",
+          "value": "The trend rule changes too often to be practical or explainable.",
+          "source": "assets/data/research_ledger.json#current_falsifiers"
+        },
+        {
+          "label": "Condition 4",
+          "value": "Risk concentration grows beyond the mandate despite lower volatility.",
+          "source": "assets/data/research_ledger.json#current_falsifiers"
+        }
+      ],
+      "sources": [
+        "assets/data/research_ledger.json#current_falsifiers"
+      ]
+    }
+  ],
+  "markdown": "# Cairn research brief\n\nData through: 2026-10-30\nPolicy: policy_v1\nResult contract: cairn-results-v4\n\n## Current decision\n\nThe active research policy is policy_v1. The latest recorded monthly review on 2026-10-30 held policy targets because all three equity trend signals were positive.\n\n- **Policy:** policy_v1\n- **Latest review:** 2026-10-30\n\nSources: assets/data/research_ledger.json#entries, assets/data/research_ledger.json#versions\n\n## What the evidence says\n\nL1 TAA earned 5.20% annualised with 7.64% volatility and a -23.32% maximum drawdown. The 60/40 reference earned 8.43% and achieved a Sharpe ratio of 0.894 versus 0.703 for L1 TAA.\n\n- **L1 TAA CAGR:** 5.20%\n- **60/40 CAGR:** 8.43%\n- **L1 TAA Sharpe:** 0.703\n\nSources: assets/data/results.json#metrics\n\n## Primary risk concentration\n\nEquity represents 39.42% of capital but 60.88% of modelled variance. SPY is the largest single risk contributor at 27.46%. Absolute-risk concentration implies 5.65 effective risk assets.\n\n- **Equity capital:** 39.42%\n- **Equity risk:** 60.88%\n- **Largest risk:** SPY\n\nSources: assets/data/results.json#risk_contribution, assets/data/results.json#risk_diagnostics\n\n## Cost and attribution control\n\nGross asset contribution is 5.41%. Annualised cost is 0.04%, net arithmetic return is 5.38%, and the compounding residual is -0.18%. The bridge closes to reported CAGR without an unexplained residual.\n\n- **Annualised cost:** 0.04%\n- **Identity error:** -0.0e+00\n\nSources: assets/data/results.json#attribution_summary\n\n## Evidence that would overturn the thesis\n\nThe thesis remains provisional until the following conditions are tested.\n\n- **Condition 1:** Walk-forward results show no drawdown benefit after cost.\n- **Condition 2:** The apparent improvement disappears under a different FX or benchmark convention.\n- **Condition 3:** The trend rule changes too often to be practical or explainable.\n- **Condition 4:** Risk concentration grows beyond the mandate despite lower volatility.\n\nSources: assets/data/research_ledger.json#current_falsifiers\n"
+}

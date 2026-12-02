@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-02 — Deterministic explain layer
+
+- Added a generated research brief assembled only from validated results and
+  research-ledger facts.
+- Added section-level evidence chips with source references for every displayed
+  fact.
+- Added Markdown copy and explicit narrative-mode, policy and contract metadata.
+- Added brief schema validation and artifact hashing.
+- Marked Explain layer complete and moved Export pack to Next.
+
 ## 2026-12-01 — Scenario lab
 
 - Added a deterministic linear scenario engine with explicit equity beta,

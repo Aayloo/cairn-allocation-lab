@@ -250,6 +250,10 @@ try {
           const reviewEntries = document.querySelectorAll(".ledger-entry").length;
           const reviewPressed = document.querySelector('[data-ledger-filter="review"]').getAttribute("aria-pressed");
           document.querySelector('[data-ledger-filter="all"]').click();
+          await new Promise((resolve) => setTimeout(resolve, 120));
+          const briefSections = document.querySelectorAll(".brief-section").length;
+          const briefStatus = document.querySelector("#brief-status").textContent.trim();
+          const briefFacts = document.querySelectorAll(".brief-fact").length;
           document.querySelector('.sidebar [data-view-target="command"]').click();
           await new Promise((resolve) => setTimeout(resolve, 60));
           const trigger = document.querySelector("#command-trigger");
@@ -285,6 +289,9 @@ try {
             versionItems,
             reviewEntries,
             reviewPressed,
+            briefSections,
+            briefStatus,
+            briefFacts,
           };
         })()`,
       });
@@ -315,6 +322,9 @@ try {
         value.versionItems !== 1 ||
         value.reviewEntries !== 2 ||
         value.reviewPressed !== "true" ||
+        value.briefSections !== 5 ||
+        value.briefStatus !== "Verified sources" ||
+        value.briefFacts < 10 ||
         value.workspaceChecks.some((check) => !check.visible || check.overflow || !check.heading)
       ) {
         throw new Error(`desktop interaction failed: ${JSON.stringify(value)}`);

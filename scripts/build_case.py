@@ -30,6 +30,7 @@ from l1.analytics import (
 from l1.backtest import build_targets, make_research_frame, simulate, summarize
 from l1.contract import CONTRACT_VERSION, validate_results, write_artifact_contract
 from l1.data import load_prices, write_data_manifest
+from l1.explain import build_research_brief, validate_research_brief
 from l1.ledger import validate_research_ledger
 from l1.risk import concentration_summary, risk_to_capital
 from l1.scenario import build_scenario_model
@@ -192,6 +193,12 @@ def main() -> None:
         "window.PORTFOLIO_RESULTS = " + json.dumps(results, indent=2) + ";\n",
         encoding="utf-8",
     )
+    research_brief = build_research_brief(results, ledger)
+    validate_research_brief(research_brief)
+    (data_dir / "brief.json").write_text(
+        json.dumps(research_brief, indent=2) + "\n",
+        encoding="utf-8",
+    )
     write_artifact_contract(
         data_dir / "contract.json",
         ROOT,
@@ -205,7 +212,9 @@ def main() -> None:
             ROOT / "configs" / "policy_v1.json",
             ROOT / "configs" / "results.schema.json",
             ROOT / "configs" / "research_ledger.schema.json",
+            ROOT / "configs" / "brief.schema.json",
             ROOT / "assets" / "data" / "research_ledger.json",
+            data_dir / "brief.json",
             image_dir / "performance.png",
             image_dir / "risk-return.png",
             image_dir / "drawdown.png",

@@ -2640,6 +2640,140 @@ h1 {
   margin-bottom: 14px;
 }
 
+.research-brief-panel {
+  margin-bottom: 14px;
+  background:
+    radial-gradient(circle at 92% 0, rgba(102, 215, 170, 0.07), transparent 19rem),
+    var(--surface);
+}
+
+.brief-meta {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  margin-top: 18px;
+  overflow: hidden;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.brief-meta div {
+  min-height: 66px;
+  padding: 12px;
+  background: var(--bg-raised);
+}
+
+.brief-meta span,
+.brief-meta strong {
+  display: block;
+}
+
+.brief-meta span {
+  color: var(--faint);
+  font-size: 0.58rem;
+}
+
+.brief-meta strong {
+  margin-top: 10px;
+  overflow: hidden;
+  color: var(--text-soft);
+  font-family: var(--font-mono);
+  font-size: 0.63rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.brief-sections {
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.brief-section {
+  border-bottom: 1px solid var(--line);
+}
+
+.brief-section summary {
+  display: flex;
+  min-height: 52px;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-soft);
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.brief-section summary::-webkit-details-marker {
+  display: none;
+}
+
+.brief-section summary::after {
+  color: var(--accent);
+  content: "+";
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+}
+
+.brief-section[open] summary::after {
+  content: "−";
+}
+
+.brief-section-body {
+  padding: 0 0 18px;
+}
+
+.brief-section-body > p {
+  max-width: 940px;
+  margin: 0 0 13px;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.7;
+}
+
+.brief-fact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.brief-fact {
+  padding: 11px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+
+.brief-fact span,
+.brief-fact strong,
+.brief-fact small {
+  display: block;
+}
+
+.brief-fact span {
+  color: var(--faint);
+  font-size: 0.57rem;
+}
+
+.brief-fact strong {
+  margin-top: 6px;
+  color: var(--text-soft);
+  font-size: 0.69rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.brief-fact small {
+  margin-top: 7px;
+  overflow-wrap: anywhere;
+  color: var(--faint);
+  font-family: var(--font-mono);
+  font-size: 0.52rem;
+}
+
 .ledger-filters {
   display: flex;
   flex-wrap: wrap;
@@ -3760,6 +3894,10 @@ h1 {
     grid-template-columns: 1fr;
   }
 
+  .brief-fact-grid {
+    grid-template-columns: 1fr;
+  }
+
   .process-step strong,
   .provenance-flow strong {
     margin-top: 16px;
@@ -3807,6 +3945,10 @@ h1 {
   }
 
   .contract-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .brief-meta {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -3933,6 +4075,10 @@ h1 {
   }
 
   .contract-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .brief-meta {
     grid-template-columns: 1fr;
   }
 

@@ -611,6 +611,7 @@
 
   let researchLedger = null;
   let ledgerFilter = "all";
+  let researchBrief = null;
 
   function renderLedgerFalsifiers() {
     const container = document.querySelector("#ledger-falsifiers");
@@ -695,6 +696,55 @@
       if (empty) {
         empty.hidden = false;
         empty.textContent = "The research ledger could not be loaded.";
+      }
+    }
+  }
+
+  function renderResearchBrief() {
+    if (!researchBrief) return;
+    setText("#brief-as-of", researchBrief.as_of);
+    setText("#brief-policy-version", researchBrief.policy_version);
+    setText("#brief-result-contract", researchBrief.result_contract);
+    setText("#brief-narrative-mode", researchBrief.narrative_mode.replaceAll("-", " "));
+    const status = document.querySelector("#brief-status");
+    if (status) {
+      status.textContent = "Verified sources";
+      status.classList.remove("signal-chip--pending", "signal-chip--error");
+      status.classList.add("signal-chip--positive");
+    }
+    const container = document.querySelector("#research-brief-sections");
+    if (!container) return;
+    container.innerHTML = researchBrief.sections.map((section, index) => `
+      <details class="brief-section" ${index === 0 ? "open" : ""}>
+        <summary>${section.title}</summary>
+        <div class="brief-section-body">
+          <p>${section.summary}</p>
+          <div class="brief-fact-grid">
+            ${section.facts.map((fact) => `
+              <div class="brief-fact">
+                <span>${fact.label}</span>
+                <strong>${fact.value}</strong>
+                <small>${fact.source}</small>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      </details>
+    `).join("");
+  }
+
+  async function loadResearchBrief() {
+    const status = document.querySelector("#brief-status");
+    try {
+      const response = await fetch("assets/data/brief.json");
+      if (!response.ok) throw new Error("Research brief is unavailable.");
+      researchBrief = await response.json();
+      renderResearchBrief();
+    } catch {
+      if (status) {
+        status.textContent = "Unavailable";
+        status.classList.remove("signal-chip--pending", "signal-chip--positive");
+        status.classList.add("signal-chip--error");
       }
     }
   }
@@ -1220,8 +1270,21 @@
   initializeScenarioLab();
   loadDataContract();
   loadResearchLedger();
+  loadResearchBrief();
   document.querySelectorAll("[data-ledger-filter]").forEach((button) => {
     button.addEventListener("click", () => setLedgerFilter(button.dataset.ledgerFilter));
+  });
+  document.querySelector("#copy-research-brief")?.addEventListener("click", async () => {
+    if (!researchBrief) {
+      showToast("Research brief is not available yet.");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(researchBrief.markdown);
+      showToast("Deterministic research brief copied as Markdown.");
+    } catch {
+      showToast("Copy failed. The brief remains available on screen.");
+    }
   });
   const initialWorkspace = window.location.hash.replace("#", "");
   showWorkspace(workspaceNames[initialWorkspace] ? initialWorkspace : "command", { updateHash: false });

@@ -809,6 +809,32 @@
             </article>
           </div>
 
+          <article class="panel research-brief-panel">
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker">Explain layer</span>
+                <h2>Evidence-generated research brief</h2>
+              </div>
+              <div class="builder-actions">
+                <span class="signal-chip signal-chip--pending" id="brief-status">Loading</span>
+                <button class="button button-ghost" type="button" id="copy-research-brief">
+                  Copy Markdown
+                </button>
+              </div>
+            </div>
+            <p class="panel-copy panel-copy--small">
+              Every statement uses a deterministic template and a sourced fact.
+              No language model writes or changes a number in this brief.
+            </p>
+            <div class="brief-meta">
+              <div><span>Data through</span><strong id="brief-as-of">—</strong></div>
+              <div><span>Policy</span><strong id="brief-policy-version">—</strong></div>
+              <div><span>Result contract</span><strong id="brief-result-contract">—</strong></div>
+              <div><span>Narration</span><strong id="brief-narrative-mode">—</strong></div>
+            </div>
+            <div class="brief-sections" id="research-brief-sections"></div>
+          </article>
+
           <div class="research-ledger-grid">
             <article class="panel research-ledger-panel">
               <div class="panel-head">
