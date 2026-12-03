@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from l1.contract import sha256_file
+from l1.contract import artifact_bytes, sha256_file
 
 
 def public_artifact_paths(root: str | Path) -> list[Path]:
@@ -68,7 +68,7 @@ def write_export_manifest(
         files[relative] = {
             "label": labels.get(artifact.suffix.lower(), artifact.stem.replace("_", " ")),
             "format": artifact.suffix.lower().lstrip("."),
-            "bytes": artifact.stat().st_size,
+            "bytes": len(artifact_bytes(artifact)),
             "sha256": sha256_file(artifact),
         }
     manifest = {

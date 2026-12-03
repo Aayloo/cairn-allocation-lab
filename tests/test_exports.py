@@ -6,7 +6,7 @@ from zipfile import ZipFile
 
 from pypdf import PdfReader
 
-from l1.contract import sha256_file
+from l1.contract import artifact_bytes, sha256_file
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,7 +27,7 @@ def test_export_pack_contains_review_artifacts_and_manifest_hashes():
     for relative, metadata in manifest["downloads"].items():
         path = ROOT / relative
         assert path.exists(), relative
-        assert path.stat().st_size == metadata["bytes"]
+        assert len(artifact_bytes(path)) == metadata["bytes"]
         assert sha256_file(path) == metadata["sha256"]
 
 

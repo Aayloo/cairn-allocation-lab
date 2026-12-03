@@ -1,7 +1,7 @@
 {
   "contract": "cairn-results-v4",
   "schema": "configs/results.schema.json",
-  "build_id": "25e869dc8a9d8d24",
+  "build_id": "e1fa2908388ee43c",
   "validation_rules": [
     "HKD base currency",
     "Long-only current weights",
@@ -87,7 +87,7 @@
       "bytes": 68237
     },
     "assets/data/export_manifest.json": {
-      "sha256": "be605ec18c054260ed94576e94cd424d9a670aac545553eaf370efc313dacd8c",
+      "sha256": "bbe694066fcc79f1df3fd57dcabd186cebe785445339ccd204b0f13f2b9aba7c",
       "bytes": 742
     },
     "assets/exports/Cairn_Allocation_Review.xlsx": {
