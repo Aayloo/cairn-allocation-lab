@@ -1,7 +1,7 @@
 {
   "contract": "cairn-results-v4",
   "schema": "configs/results.schema.json",
-  "build_id": "30508df4b1120600",
+  "build_id": "25e869dc8a9d8d24",
   "validation_rules": [
     "HKD base currency",
     "Long-only current weights",
@@ -34,6 +34,14 @@
       "sha256": "d045aa527dda3811619ae9b2fbdf56615cbb9939d279f1c6145423761d471530",
       "bytes": 8071
     },
+    "assets/data/research_ledger.json": {
+      "sha256": "70902d067eaeebf92e072860e1e9dd61fb86484fc9481cf81d65374f0595a61e",
+      "bytes": 3522
+    },
+    "assets/data/brief.json": {
+      "sha256": "4b7cbce5783338b8477442d7278dbee31db36442f3b1ef3ef233509b4040cc4d",
+      "bytes": 6688
+    },
     "configs/policy_v1.json": {
       "sha256": "39625811152b35fefb42730363307dc2af6c47d8ed3903926cb546d20e8181f6",
       "bytes": 892
@@ -49,14 +57,6 @@
     "configs/brief.schema.json": {
       "sha256": "cd1a99ae9495050cdbff104747096b1b922dfbba6a8f3ddaa7718612cc0b71a9",
       "bytes": 595
-    },
-    "assets/data/research_ledger.json": {
-      "sha256": "70902d067eaeebf92e072860e1e9dd61fb86484fc9481cf81d65374f0595a61e",
-      "bytes": 3522
-    },
-    "assets/data/brief.json": {
-      "sha256": "4b7cbce5783338b8477442d7278dbee31db36442f3b1ef3ef233509b4040cc4d",
-      "bytes": 6688
     },
     "assets/img/performance.png": {
       "sha256": "d1588b915ae95285305f8660a618c4275b00b523e20a29c8b8648e722b17334e",
@@ -85,6 +85,22 @@
     "assets/img/return-attribution.png": {
       "sha256": "23add576096d3fa7bf50c9148a3dcfa313a7611c002b568df174d113f52b5262",
       "bytes": 68237
+    },
+    "assets/data/export_manifest.json": {
+      "sha256": "be605ec18c054260ed94576e94cd424d9a670aac545553eaf370efc313dacd8c",
+      "bytes": 742
+    },
+    "assets/exports/Cairn_Allocation_Review.xlsx": {
+      "sha256": "ad684cb5020f26ec6bbd79e457942ac050641e4d081e450e06fbf7d451d367a7",
+      "bytes": 11697
+    },
+    "assets/exports/Cairn_Research_Brief.md": {
+      "sha256": "96d535b7a7043bc263dc1a6a39745af3f9679cb1ee17b3ee9f74dda418b7b5b9",
+      "bytes": 2045
+    },
+    "assets/exports/Cairn_Research_Memo.pdf": {
+      "sha256": "d181ca33eb76bee008061e4c57d0c8e652966d1baa72baaab3cf5704d18e76c2",
+      "bytes": 311854
     }
   }
 }

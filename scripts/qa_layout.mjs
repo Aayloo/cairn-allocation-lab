@@ -254,6 +254,7 @@ try {
           const briefSections = document.querySelectorAll(".brief-section").length;
           const briefStatus = document.querySelector("#brief-status").textContent.trim();
           const briefFacts = document.querySelectorAll(".brief-fact").length;
+          const exportLinks = document.querySelectorAll(".download-grid a").length;
           document.querySelector('.sidebar [data-view-target="command"]').click();
           await new Promise((resolve) => setTimeout(resolve, 60));
           const trigger = document.querySelector("#command-trigger");
@@ -292,6 +293,7 @@ try {
             briefSections,
             briefStatus,
             briefFacts,
+            exportLinks,
           };
         })()`,
       });
@@ -325,6 +327,7 @@ try {
         value.briefSections !== 5 ||
         value.briefStatus !== "Verified sources" ||
         value.briefFacts < 10 ||
+        value.exportLinks !== 9 ||
         value.workspaceChecks.some((check) => !check.visible || check.overflow || !check.heading)
       ) {
         throw new Error(`desktop interaction failed: ${JSON.stringify(value)}`);

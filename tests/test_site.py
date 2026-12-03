@@ -137,3 +137,10 @@ def test_research_workspace_exposes_deterministic_brief():
     assert 'id="research-brief-sections"' in html
     assert 'id="copy-research-brief"' in html
     assert "deterministic-template" not in html
+
+
+def test_evidence_workspace_links_excel_pdf_and_markdown_exports():
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    assert "Cairn_Allocation_Review.xlsx" in html
+    assert "Cairn_Research_Memo.pdf" in html
+    assert "Cairn_Research_Brief.md" in html

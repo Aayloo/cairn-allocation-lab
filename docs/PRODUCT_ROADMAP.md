@@ -14,8 +14,8 @@ reproducible artifact and a passing test surface.
 | Research ledger | Complete | Decision history and falsifiability | decision cards, invalidation conditions and version history |
 | Scenario lab | Complete | Constraint-aware shocks | rate, equity, credit and FX scenario calculations |
 | Explain layer | Complete | Deterministic research narration | provenance labels and report generation without invented metrics |
-| Export pack | Next | Portfolio and committee artifacts | Excel, PDF memo, CSV downloads and accessibility review |
-| Release quality | Planned | Reproducible public product | CI, screenshots, product walkthrough and tagged release |
+| Export pack | Complete | Portfolio and committee artifacts | Excel, PDF memo, CSV downloads and accessibility review |
+| Release quality | Next | Reproducible public product | CI, screenshots, product walkthrough and tagged release |
 
 ## Operating rule
 

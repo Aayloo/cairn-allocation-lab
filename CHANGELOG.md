@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-03 — Export pack
+
+- Added a styled Excel workbook with live scenario formulas, current weights,
+  portfolio outcomes and public source inputs.
+- Added a two-page PDF research memo and Markdown research brief.
+- Added an export manifest with file sizes and SHA-256 digests.
+- Added direct downloads for the workbook, PDF, Markdown, contract and manifest.
+- Added workbook formula, style, scenario-link and PDF layout checks.
+- Documented the browser and export accessibility review.
+- Marked Export pack complete and moved Release quality to Next.
+
 ## 2026-12-02 — Deterministic explain layer
 
 - Added a generated research brief assembled only from validated results and

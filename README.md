@@ -53,7 +53,8 @@ negative result visible rather than tuning the rules after seeing the answer.
   comparison with the 60/40 reference.
 - **Research** — filterable decision ledger, policy-version history and explicit
   falsification conditions, plus a sourced deterministic research brief.
-- **Evidence** — data lineage, result contract, artifact hashes and downloads.
+- **Evidence** — data lineage, result contract, artifact hashes, Excel/PDF/Markdown
+  downloads and the research reproduction chain.
 
 ## Research design
 

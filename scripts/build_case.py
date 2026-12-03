@@ -31,6 +31,7 @@ from l1.backtest import build_targets, make_research_frame, simulate, summarize
 from l1.contract import CONTRACT_VERSION, validate_results, write_artifact_contract
 from l1.data import load_prices, write_data_manifest
 from l1.explain import build_research_brief, validate_research_brief
+from l1.exports import public_artifact_paths
 from l1.ledger import validate_research_ledger
 from l1.risk import concentration_summary, risk_to_capital
 from l1.scenario import build_scenario_model
@@ -202,27 +203,7 @@ def main() -> None:
     write_artifact_contract(
         data_dir / "contract.json",
         ROOT,
-        [
-            data_dir / "data_manifest.json",
-            data_dir / "performance_history.csv",
-            data_dir / "latest_weights.csv",
-            data_dir / "risk_contributions.csv",
-            data_dir / "results.json",
-            data_dir / "results.js",
-            ROOT / "configs" / "policy_v1.json",
-            ROOT / "configs" / "results.schema.json",
-            ROOT / "configs" / "research_ledger.schema.json",
-            ROOT / "configs" / "brief.schema.json",
-            ROOT / "assets" / "data" / "research_ledger.json",
-            data_dir / "brief.json",
-            image_dir / "performance.png",
-            image_dir / "risk-return.png",
-            image_dir / "drawdown.png",
-            image_dir / "allocation.png",
-            image_dir / "allocation-history.png",
-            image_dir / "risk-contribution.png",
-            image_dir / "return-attribution.png",
-        ],
+        public_artifact_paths(ROOT),
     )
     print(json.dumps(results, indent=2))
 

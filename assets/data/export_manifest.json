@@ -1,0 +1,23 @@
+{
+  "schema_version": "cairn-export-pack-v1",
+  "downloads": {
+    "assets/exports/Cairn_Allocation_Review.xlsx": {
+      "label": "Excel allocation review",
+      "format": "xlsx",
+      "bytes": 11697,
+      "sha256": "ad684cb5020f26ec6bbd79e457942ac050641e4d081e450e06fbf7d451d367a7"
+    },
+    "assets/exports/Cairn_Research_Brief.md": {
+      "label": "Markdown research brief",
+      "format": "md",
+      "bytes": 2099,
+      "sha256": "96d535b7a7043bc263dc1a6a39745af3f9679cb1ee17b3ee9f74dda418b7b5b9"
+    },
+    "assets/exports/Cairn_Research_Memo.pdf": {
+      "label": "PDF research memo",
+      "format": "pdf",
+      "bytes": 311854,
+      "sha256": "d181ca33eb76bee008061e4c57d0c8e652966d1baa72baaab3cf5704d18e76c2"
+    }
+  }
+}
