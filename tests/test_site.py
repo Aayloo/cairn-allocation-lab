@@ -83,7 +83,10 @@ def test_public_copy_does_not_use_build_duration_framing():
     public_files = [
         ROOT / "README.md",
         ROOT / "index.html",
+        ROOT / "CHANGELOG.md",
         ROOT / "docs" / "PRODUCT_ROADMAP.md",
+        ROOT / "docs" / "RELEASE_NOTES_v1.0.md",
+        ROOT / "docs" / "PRODUCT_WALKTHROUGH.md",
     ]
     text = "\n".join(path.read_text(encoding="utf-8") for path in public_files).lower()
     assert "10-day" not in text
@@ -144,3 +147,14 @@ def test_evidence_workspace_links_excel_pdf_and_markdown_exports():
     assert "Cairn_Allocation_Review.xlsx" in html
     assert "Cairn_Research_Memo.pdf" in html
     assert "Cairn_Research_Brief.md" in html
+
+
+def test_release_documentation_and_version_are_complete():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    roadmap = (ROOT / "docs" / "PRODUCT_ROADMAP.md").read_text(encoding="utf-8")
+    release_notes = (ROOT / "docs" / "RELEASE_NOTES_v1.0.md").read_text(encoding="utf-8")
+    walkthrough = (ROOT / "docs" / "PRODUCT_WALKTHROUGH.md").read_text(encoding="utf-8")
+    assert "Current version: `v1.0.0`" in readme
+    assert "| Release quality | Complete |" in roadmap
+    assert "Cairn v1.0.0" in release_notes
+    assert "Minute 18-20" in walkthrough

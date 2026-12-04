@@ -1,6 +1,6 @@
 # Cairn
 
-**Insurance-aware Multi-Asset Allocation Lab**
+**Multi-Asset Allocation & Attribution Lab**
 
 <p align="center">
   <a href="https://aayloo.github.io/cairn-allocation-lab/">
@@ -12,6 +12,8 @@
   <a href="https://aayloo.github.io/cairn-allocation-lab/"><strong>Open the live interactive product →</strong></a>
   &nbsp;·&nbsp;
   <a href="docs/5-minute-investment-case.md">Five-minute investment case</a>
+  &nbsp;·&nbsp;
+  <a href="docs/PRODUCT_WALKTHROUGH.md">Product walkthrough</a>
   &nbsp;·&nbsp;
   <a href="docs/PRODUCT_ROADMAP.md">Product roadmap</a>
 </p>
@@ -95,6 +97,13 @@ analysis and portfolio-ready exports.
 
 See [the product roadmap](docs/PRODUCT_ROADMAP.md) and
 [the product brief](docs/PRODUCT_BRIEF.md).
+
+## Release
+
+- Current version: `v1.0.0`
+- [Release notes](docs/RELEASE_NOTES_v1.0.md)
+- [Twenty-minute product walkthrough](docs/PRODUCT_WALKTHROUGH.md)
+- [Accessibility review](docs/ACCESSIBILITY.md)
 
 ## Reference principles
 

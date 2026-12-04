@@ -15,7 +15,7 @@ reproducible artifact and a passing test surface.
 | Scenario lab | Complete | Constraint-aware shocks | rate, equity, credit and FX scenario calculations |
 | Explain layer | Complete | Deterministic research narration | provenance labels and report generation without invented metrics |
 | Export pack | Complete | Portfolio and committee artifacts | Excel, PDF memo, CSV downloads and accessibility review |
-| Release quality | Next | Reproducible public product | CI, screenshots, product walkthrough and tagged release |
+| Release quality | Complete | Reproducible public product | CI, screenshots, product walkthrough and tagged release |
 
 ## Operating rule
 

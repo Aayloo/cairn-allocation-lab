@@ -1,6 +1,6 @@
 # Cairn
 
-**Cairn — Insurance-aware Multi-Asset Allocation Lab**
+**Cairn — Multi-Asset Allocation & Attribution Lab**
 
 Cairn is a research cockpit for turning an investment view into an inspectable
 portfolio decision. It connects strategic allocation, tactical signals,

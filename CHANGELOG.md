@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-04 — v1.0.0 release
+
+- Completed public release QA for the browser product, evidence data, export pack
+  and accessibility surface.
+- Added release notes and a twenty-minute product walkthrough.
+- Finalized positioning as a public multi-asset allocation and attribution lab.
+- Marked Release quality complete.
+
 ## 2026-12-03 — Export pack
 
 - Added a styled Excel workbook with live scenario formulas, current weights,
@@ -100,9 +108,9 @@
 - Added a clickable product screenshot and prominent live-demo links to the
   README.
 
-## 2026-11-24 — Day 1
+## 2026-11-24 — Initial product foundation
 
-- Introduced the Cairn product identity and 10-working-day roadmap.
+- Introduced the Cairn product identity and capability roadmap.
 - Replaced the long-form research page with a responsive research-cockpit shell.
 - Added live KPI rendering, workspace navigation and a keyboard command palette.
 - Added client-side performance, allocation, risk and attribution views backed by

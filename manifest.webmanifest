@@ -1,7 +1,7 @@
 {
   "name": "Cairn — Multi-Asset Allocation Lab",
   "short_name": "Cairn",
-  "description": "An insurance-aware multi-asset allocation and attribution research cockpit.",
+  "description": "A multi-asset allocation, risk, attribution and evidence research cockpit.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#070a0f",
