@@ -1,0 +1,39 @@
+# Open-source product radar
+
+## Purpose
+
+This log records patterns reviewed from financial and interaction-focused
+open-source products. The goal is to improve Cairn's workflow with evidence and
+proper boundaries, not to imitate another terminal.
+
+## Review rules
+
+- Inspect a current release, README, issue or visible workflow.
+- Record the observed pattern and the reason it matters to a portfolio user.
+- Separate product inspiration from code or asset reuse.
+- Adopt only patterns that fit Cairn's public-data and paper-portfolio scope.
+- Prefer one validated improvement over a batch of copied features.
+
+## 2026-12-09
+
+| Source | Observed pattern | Decision | Cairn application |
+| --- | --- | --- | --- |
+| `Fincept-Corporation/FinceptTerminal` | Six desk-oriented product groups, dense portfolio workspaces and command-heavy navigation | Adapt | Keep Cairn task-focused, but make its command system discoverable through keyboard help |
+| `AI4Finance-Foundation/FinRobot` | Deterministic compute separated from narration, with audit and provenance treated as product infrastructure | Adopt | Continue requiring contracts, source references and system verification for every displayed number |
+| `simonlin1212/Vibe-Research` | Task-first home surface, explicit missing-data states and research records tied to source evidence | Adopt principles | Preserve visible limitations and avoid hiding unavailable data behind zero values |
+| `OpenBB-finance/OpenBB` | "Connect once, consume everywhere" data architecture across multiple analyst surfaces | Monitor | Cairn already uses one result contract across web, Excel, PDF and Markdown; future imports should reuse the same contract |
+
+### Accepted local change
+
+- Added a keyboard shortcut dialog and command-palette entry.
+- Added `/` for quick command search and `?` for shortcut discovery.
+- Kept existing `G` workspace chords and visible focus behavior.
+
+### Rejected or deferred
+
+- Rejected a broad multi-desk navigation expansion. Cairn needs depth in its six
+  existing workspaces before adding more primary sections.
+- Deferred embedded AI chat and node-editor patterns. They do not improve the
+  current allocation evidence chain.
+
+No source code or visual assets from these projects were copied.

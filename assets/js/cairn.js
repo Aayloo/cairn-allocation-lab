@@ -13,6 +13,9 @@
   const commandInput = document.querySelector("#command-input");
   const commandResults = document.querySelector("#command-results");
   const commandClose = document.querySelector("#command-close");
+  const shortcutsTrigger = document.querySelector("#shortcuts-trigger");
+  const shortcutsDialog = document.querySelector("#shortcuts-dialog");
+  const shortcutsClose = document.querySelector("#shortcuts-close");
   const toast = document.querySelector("#toast");
   const tooltip = document.querySelector("#chart-tooltip");
   const canvas = document.querySelector("#performance-chart");
@@ -62,6 +65,7 @@
     { title: "Explain performance", detail: "Return contribution and calendar years", icon: "attribution", target: "attribution", shortcut: "G P" },
     { title: "Read research thesis", detail: "Decision record, falsification conditions and roadmap", icon: "research", target: "research", shortcut: "G S" },
     { title: "Audit the evidence", detail: "Data lineage, tests and downloads", icon: "evidence", target: "evidence", shortcut: "G E" },
+    { title: "Keyboard shortcuts", detail: "Open the Cairn command reference", icon: "keyboard", action: "shortcuts", shortcut: "?" },
   ];
 
   function readPath(object, path) {
@@ -1155,7 +1159,7 @@
       button.addEventListener("click", () => {
         const command = filteredCommands[Number(button.dataset.commandIndex)];
         closeCommandPalette();
-        showWorkspace(command.target, { focus: true });
+        executeCommand(command);
       });
     });
   }
@@ -1171,6 +1175,7 @@
 
   function openCommandPalette() {
     if (!commandDialog) return;
+    if (shortcutsDialog?.open) closeShortcuts();
     commandIndex = 0;
     filteredCommands = commands.slice();
     if (commandInput) commandInput.value = "";
@@ -1186,11 +1191,38 @@
     commandTrigger?.focus();
   }
 
+  function executeCommand(command) {
+    if (command.action === "shortcuts") {
+      openShortcuts();
+      return;
+    }
+    if (command.target) showWorkspace(command.target, { focus: true });
+  }
+
+  function openShortcuts() {
+    if (!shortcutsDialog) return;
+    if (commandDialog?.open) closeCommandPalette();
+    shortcutsDialog.showModal();
+    shortcutsTrigger?.setAttribute("aria-expanded", "true");
+    window.setTimeout(() => shortcutsClose?.focus(), 0);
+  }
+
+  function closeShortcuts({ restoreFocus = false } = {}) {
+    if (shortcutsDialog?.open) shortcutsDialog.close();
+    shortcutsTrigger?.setAttribute("aria-expanded", "false");
+    if (restoreFocus) shortcutsTrigger?.focus();
+  }
+
   commandTrigger?.addEventListener("click", openCommandPalette);
   commandClose?.addEventListener("click", closeCommandPalette);
   commandInput?.addEventListener("input", filterCommands);
   commandDialog?.addEventListener("click", (event) => {
     if (event.target === commandDialog) closeCommandPalette();
+  });
+  shortcutsTrigger?.addEventListener("click", openShortcuts);
+  shortcutsClose?.addEventListener("click", () => closeShortcuts({ restoreFocus: true }));
+  shortcutsDialog?.addEventListener("click", (event) => {
+    if (event.target === shortcutsDialog) closeShortcuts({ restoreFocus: true });
   });
 
   document.querySelector("#copy-command")?.addEventListener("click", async () => {
@@ -1222,8 +1254,19 @@
       openCommandPalette();
       return;
     }
+    if (!typing && event.key === "/") {
+      event.preventDefault();
+      openCommandPalette();
+      return;
+    }
+    if (!typing && event.key === "?") {
+      event.preventDefault();
+      openShortcuts();
+      return;
+    }
     if (event.key === "Escape") {
       if (commandDialog?.open) closeCommandPalette();
+      else if (shortcutsDialog?.open) closeShortcuts({ restoreFocus: true });
       else closeMenu({ restoreFocus: true });
       pendingGo = false;
       return;
@@ -1241,7 +1284,7 @@
         event.preventDefault();
         const command = filteredCommands[commandIndex];
         closeCommandPalette();
-        showWorkspace(command.target, { focus: true });
+        executeCommand(command);
       }
       return;
     }

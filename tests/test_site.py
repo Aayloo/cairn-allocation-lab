@@ -158,3 +158,13 @@ def test_release_documentation_and_version_are_complete():
     assert "| Release quality | Complete |" in roadmap
     assert "Cairn v1.0.0" in release_notes
     assert "Minute 18-20" in walkthrough
+
+
+def test_keyboard_shortcuts_and_open_source_radar_are_present():
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    radar = (ROOT / "docs" / "OPEN_SOURCE_RADAR.md").read_text(encoding="utf-8")
+    optimization = (ROOT / "docs" / "OPTIMIZATION_ROADMAP.md").read_text(encoding="utf-8")
+    assert 'id="shortcuts-dialog"' in html
+    assert 'id="shortcuts-trigger"' in html
+    assert "Fincept-Corporation/FinceptTerminal" in radar
+    assert "Walk-forward validation lab" in optimization

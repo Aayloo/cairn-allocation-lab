@@ -263,10 +263,22 @@ try {
           const opened = document.querySelector("#command-dialog").open;
           document.querySelector("#command-close").click();
           await new Promise((resolve) => setTimeout(resolve, 50));
+          document.querySelector("#shortcuts-trigger").click();
+          await new Promise((resolve) => setTimeout(resolve, 50));
+          const shortcutsOpened = document.querySelector("#shortcuts-dialog").open;
+          document.querySelector("#shortcuts-close").click();
+          await new Promise((resolve) => setTimeout(resolve, 50));
+          document.dispatchEvent(new KeyboardEvent("keydown", { key: "?", bubbles: true }));
+          await new Promise((resolve) => setTimeout(resolve, 50));
+          const shortcutsKeyboardOpened = document.querySelector("#shortcuts-dialog").open;
+          document.querySelector("#shortcuts-close").click();
           return {
             workspaceChecks,
             commandOpened: opened,
             commandClosed: !document.querySelector("#command-dialog").open,
+            shortcutsOpened,
+            shortcutsClosed: !document.querySelector("#shortcuts-dialog").open,
+            shortcutsKeyboardOpened,
             activeLabel: document.querySelector("#current-workspace").textContent.trim(),
             chartReady: document.querySelector("#performance-chart").width > 200,
             contractStatus: document.querySelector("#contract-status").textContent.trim(),
@@ -301,6 +313,9 @@ try {
       if (
         !value.commandOpened ||
         !value.commandClosed ||
+        !value.shortcutsOpened ||
+        !value.shortcutsClosed ||
+        !value.shortcutsKeyboardOpened ||
         value.activeLabel !== "Command" ||
         !value.chartReady ||
         value.contractStatus !== "Verified" ||

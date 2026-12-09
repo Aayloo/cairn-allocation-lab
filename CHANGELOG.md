@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-09 — v1.1 optimization begins
+
+- Added keyboard shortcut discovery through a visible shortcut button, `?`,
+  command-palette command and a dedicated help dialog.
+- Added `/` as a quick command-search shortcut.
+- Added the v1.1 optimization roadmap and a sourced open-source product radar.
+- Reviewed Fincept Terminal, FinRobot, Vibe-Research and OpenBB for applicable
+  workflow patterns without copying code or visual assets.
+
 ## 2026-12-04 — v1.0.0 release
 
 - Completed public release QA for the browser product, evidence data, export pack

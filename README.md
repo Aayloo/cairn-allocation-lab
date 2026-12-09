@@ -105,6 +105,11 @@ See [the product roadmap](docs/PRODUCT_ROADMAP.md) and
 - [Twenty-minute product walkthrough](docs/PRODUCT_WALKTHROUGH.md)
 - [Accessibility review](docs/ACCESSIBILITY.md)
 
+## Continuous optimization
+
+- [Optimization roadmap](docs/OPTIMIZATION_ROADMAP.md)
+- [Open-source product radar](docs/OPEN_SOURCE_RADAR.md)
+
 ## Reference principles
 
 The product draws inspiration from:
