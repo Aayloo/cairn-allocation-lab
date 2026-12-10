@@ -48,6 +48,42 @@
   };
 
   const allocationStorageKey = "cairn-allocation-draft-v1";
+  const chartRangeStorageKey = "cairn-chart-range-v1";
+  const scenarioStorageKey = "cairn-scenario-v1";
+  const ledgerFilterStorageKey = "cairn-ledger-filter-v1";
+  const workspaceStateKeys = [
+    allocationStorageKey,
+    chartRangeStorageKey,
+    scenarioStorageKey,
+    ledgerFilterStorageKey,
+  ];
+
+  function readWorkspaceState(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+
+  function writeWorkspaceState(key, value) {
+    try {
+      window.localStorage.setItem(key, value);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function removeWorkspaceState(key) {
+    try {
+      window.localStorage.removeItem(key);
+    } catch {
+      // Reset still reloads the in-memory workspace.
+    }
+  }
+
+  const hadStoredWorkspaceState = workspaceStateKeys.some((key) => readWorkspaceState(key) !== null);
   const allocationLimits = {
     singleAssetMax: 0.4,
     equityMin: 0.3,
@@ -66,6 +102,7 @@
     { title: "Read research thesis", detail: "Decision record, falsification conditions and roadmap", icon: "research", target: "research", shortcut: "G S" },
     { title: "Audit the evidence", detail: "Data lineage, tests and downloads", icon: "evidence", target: "evidence", shortcut: "G E" },
     { title: "Keyboard shortcuts", detail: "Open the Cairn command reference", icon: "keyboard", action: "shortcuts", shortcut: "?" },
+    { title: "Reset local workspace state", detail: "Clear saved range, scenario, filters and allocation draft", icon: "close", action: "reset-state", shortcut: "LOCAL" },
   ];
 
   function readPath(object, path) {
@@ -218,7 +255,7 @@
   function loadAllocationDraft() {
     const fallback = { ...(results.latest_weights || {}) };
     try {
-      const stored = JSON.parse(localStorage.getItem(allocationStorageKey) || "null");
+      const stored = JSON.parse(readWorkspaceState(allocationStorageKey) || "null");
       if (validDraft(stored)) return Object.fromEntries(
         Object.keys(fallback).map((ticker) => [ticker, Number(stored[ticker])])
       );
@@ -229,11 +266,7 @@
   }
 
   function saveAllocationDraft() {
-    try {
-      localStorage.setItem(allocationStorageKey, JSON.stringify(draftWeights));
-    } catch {
-      // The draft remains usable for the current page session.
-    }
+    writeWorkspaceState(allocationStorageKey, JSON.stringify(draftWeights));
   }
 
   function renderAllocationControls() {
@@ -614,7 +647,11 @@
   }
 
   let researchLedger = null;
-  let ledgerFilter = "all";
+  const validLedgerFilters = new Set(["all", "policy", "decision", "review"]);
+  const storedLedgerFilter = readWorkspaceState(ledgerFilterStorageKey);
+  let ledgerFilter = validLedgerFilters.has(storedLedgerFilter)
+    ? storedLedgerFilter
+    : "all";
   let researchBrief = null;
 
   function renderLedgerFalsifiers() {
@@ -675,8 +712,12 @@
     }).join("");
   }
 
-  function setLedgerFilter(filter) {
+  function setLedgerFilter(filter, { persist = true } = {}) {
+    if (!validLedgerFilters.has(filter)) filter = "all";
     ledgerFilter = filter;
+    if (persist) {
+      writeWorkspaceState(ledgerFilterStorageKey, filter);
+    }
     document.querySelectorAll("[data-ledger-filter]").forEach((button) => {
       const active = button.dataset.ledgerFilter === filter;
       button.classList.toggle("is-active", active);
@@ -693,7 +734,7 @@
       researchLedger = await response.json();
       renderLedgerFalsifiers();
       renderVersionHistory();
-      renderLedgerEntries();
+      setLedgerFilter(ledgerFilter, { persist: false });
     } catch {
       if (count) count.textContent = "Unavailable";
       const empty = document.querySelector("#ledger-empty");
@@ -761,7 +802,30 @@
     fx: { equity: 0, rate: 0, credit: 0, fx: 5 },
     combined: { equity: -15, rate: -50, credit: 200, fx: 3 },
   };
+  const scenarioBounds = {
+    equity: [-50, 20],
+    rate: [-300, 300],
+    credit: [-300, 300],
+    fx: [-10, 10],
+  };
   let scenarioValues = { ...scenarioPresets.baseline };
+
+  function loadScenarioValues() {
+    try {
+      const stored = JSON.parse(readWorkspaceState(scenarioStorageKey) || "null");
+      if (!stored || typeof stored !== "object") return { ...scenarioPresets.baseline };
+      return Object.fromEntries(Object.entries(scenarioBounds).map(([key, [min, max]]) => {
+        const value = Number(stored[key]);
+        return [key, Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : 0];
+      }));
+    } catch {
+      return { ...scenarioPresets.baseline };
+    }
+  }
+
+  function saveScenarioValues() {
+    writeWorkspaceState(scenarioStorageKey, JSON.stringify(scenarioValues));
+  }
 
   function setScenarioControl(key, value) {
     scenarioValues[key] = Number(value);
@@ -852,14 +916,18 @@
     const preset = scenarioPresets[name];
     if (!preset) return;
     Object.entries(preset).forEach(([key, value]) => setScenarioControl(key, value));
+    saveScenarioValues();
     renderScenario();
   }
 
   function initializeScenarioLab() {
+    scenarioValues = loadScenarioValues();
+    Object.entries(scenarioValues).forEach(([key, value]) => setScenarioControl(key, value));
     document.querySelectorAll("[data-scenario-range], [data-scenario-input]").forEach((input) => {
       input.addEventListener("input", () => {
         const key = input.dataset.scenarioRange || input.dataset.scenarioInput;
         setScenarioControl(key, Number(input.value) || 0);
+        saveScenarioValues();
         renderScenario();
       });
     });
@@ -964,7 +1032,9 @@
   scrim?.addEventListener("click", () => closeMenu({ restoreFocus: true }));
 
   let historyRows = [];
-  let activeRange = "ALL";
+  const validChartRanges = new Set(["1Y", "3Y", "5Y", "ALL"]);
+  const storedChartRange = readWorkspaceState(chartRangeStorageKey);
+  let activeRange = validChartRanges.has(storedChartRange) ? storedChartRange : "ALL";
   let latestChartPoints = [];
   let resizeFrame = 0;
 
@@ -1121,11 +1191,13 @@
   });
 
   document.querySelectorAll("[data-range]").forEach((button) => {
+    button.classList.toggle("is-active", button.dataset.range === activeRange);
     button.addEventListener("click", () => {
       activeRange = button.dataset.range;
       document.querySelectorAll("[data-range]").forEach((candidate) => {
         candidate.classList.toggle("is-active", candidate === button);
       });
+      writeWorkspaceState(chartRangeStorageKey, activeRange);
       drawPerformanceChart();
     });
   });
@@ -1194,6 +1266,12 @@
   function executeCommand(command) {
     if (command.action === "shortcuts") {
       openShortcuts();
+      return;
+    }
+    if (command.action === "reset-state") {
+      workspaceStateKeys.forEach(removeWorkspaceState);
+      showToast("Local workspace state cleared.");
+      window.setTimeout(() => window.location.reload(), 180);
       return;
     }
     if (command.target) showWorkspace(command.target, { focus: true });
@@ -1329,6 +1407,9 @@
       showToast("Copy failed. The brief remains available on screen.");
     }
   });
+  if (hadStoredWorkspaceState) {
+    window.setTimeout(() => showToast("Workspace context restored."), 250);
+  }
   const initialWorkspace = window.location.hash.replace("#", "");
   showWorkspace(workspaceNames[initialWorkspace] ? initialWorkspace : "command", { updateHash: false });
 

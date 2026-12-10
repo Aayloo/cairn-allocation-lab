@@ -347,6 +347,49 @@ try {
       ) {
         throw new Error(`desktop interaction failed: ${JSON.stringify(value)}`);
       }
+
+      await cdp.send("Runtime.evaluate", {
+        returnByValue: true,
+        awaitPromise: true,
+        expression: `(async () => {
+          document.querySelector('.sidebar [data-view-target="command"]').click();
+          document.querySelector('[data-range="1Y"]').click();
+          document.querySelector('.sidebar [data-view-target="risk"]').click();
+          document.querySelector('[data-scenario-preset="rates"]').click();
+          document.querySelector('.sidebar [data-view-target="research"]').click();
+          await new Promise((resolve) => setTimeout(resolve, 160));
+          document.querySelector('[data-ledger-filter="review"]').click();
+          await new Promise((resolve) => setTimeout(resolve, 60));
+        })()`,
+      });
+      await cdp.send("Page.reload", { ignoreCache: true });
+      await sleep(1_100);
+      const restored = await cdp.send("Runtime.evaluate", {
+        returnByValue: true,
+        expression: `(() => ({
+          activeWorkspace: document.querySelector("#current-workspace").textContent.trim(),
+          researchVisible: !document.querySelector("#research").hidden,
+          range: document.querySelector('[data-range="1Y"]').classList.contains("is-active"),
+          scenarioRate: document.querySelector('[data-scenario-input="rate"]').value,
+          scenarioImpact: document.querySelector("#scenario-impact").textContent.trim(),
+          reviewPressed: document.querySelector('[data-ledger-filter="review"]').getAttribute("aria-pressed"),
+          reviewEntries: document.querySelectorAll(".ledger-entry").length,
+          restoredToast: document.querySelector("#toast").textContent.trim(),
+        }))()`,
+      });
+      const restoredValue = restored.result.value;
+      if (
+        restoredValue.activeWorkspace !== "Research" ||
+        !restoredValue.researchVisible ||
+        !restoredValue.range ||
+        restoredValue.scenarioRate !== "100" ||
+        !restoredValue.scenarioImpact.startsWith("-") ||
+        restoredValue.reviewPressed !== "true" ||
+        restoredValue.reviewEntries !== 2 ||
+        restoredValue.restoredToast !== "Workspace context restored."
+      ) {
+        throw new Error(`workspace continuity failed: ${JSON.stringify(restoredValue)}`);
+      }
     }
 
     const screenshot = await cdp.send("Page.captureScreenshot", {

@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-10 — Workspace continuity
+
+- Restored the last workspace, chart range, scenario assumptions and research
+  ledger filter after a page refresh.
+- Added a command-palette reset for all Cairn-owned local workspace state.
+- Added storage-failure fallbacks so blocked browser storage does not prevent the
+  portfolio cockpit from loading.
+- Added browser coverage for persistence across refresh and static coverage for
+  every saved workspace key.
+- Reviewed the Vibe-Research workspace-record pattern without copying source or
+  visual assets.
+
 ## 2026-12-09 — v1.1 optimization begins
 
 - Added keyboard shortcut discovery through a visible shortcut button, `?`,

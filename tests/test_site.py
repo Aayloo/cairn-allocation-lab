@@ -168,3 +168,20 @@ def test_keyboard_shortcuts_and_open_source_radar_are_present():
     assert 'id="shortcuts-trigger"' in html
     assert "Fincept-Corporation/FinceptTerminal" in radar
     assert "Walk-forward validation lab" in optimization
+
+
+def test_workspace_continuity_is_persisted_and_recoverable():
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    script = (ROOT / "assets" / "js" / "cairn.js").read_text(encoding="utf-8")
+    assert "Local workspace context" in html
+    for key in (
+        "cairn-allocation-draft-v1",
+        "cairn-chart-range-v1",
+        "cairn-scenario-v1",
+        "cairn-ledger-filter-v1",
+    ):
+        assert key in script
+    assert 'action: "reset-state"' in script
+    assert "readWorkspaceState" in script
+    assert "writeWorkspaceState" in script
+    assert "Workspace context restored." in script

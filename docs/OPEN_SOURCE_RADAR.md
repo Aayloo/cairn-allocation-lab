@@ -37,3 +37,26 @@ proper boundaries, not to imitate another terminal.
   current allocation evidence chain.
 
 No source code or visual assets from these projects were copied.
+
+## 2026-12-10
+
+| Source | Observed pattern | Decision | Cairn application |
+| --- | --- | --- | --- |
+| `simonlin1212/Vibe-Research` | Current repository presentation at `v2.2.8` (observed 2026-11-28) keeps research status visible across a page refresh and gives users an explicit way to recover or reset the workspace context | Adapt | Restore the last workspace, chart range, scenario shock and research-ledger filter locally, confirm restoration without blocking use, and offer a single command to clear saved state |
+
+### Accepted local change
+
+- Persisted chart range, scenario inputs and research-ledger filter alongside the
+  existing allocation draft.
+- Restored the last workspace through the URL fragment and disclosed automatic
+  local restoration in the shortcut reference.
+- Added a command-palette reset that clears Cairn-owned local state before
+  reloading.
+- Kept all state in the browser: no account, upload or private portfolio data is
+  introduced.
+
+### Reuse boundary
+
+This was a pattern-level review. No Vibe-Research source code, data or visual
+assets were copied. Any future code reuse would require a separate review of the
+upstream license and attribution terms.

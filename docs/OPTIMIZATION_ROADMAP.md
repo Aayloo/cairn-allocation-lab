@@ -17,8 +17,8 @@ and product reliability rather than adding more top-level pages.
 | Status | Capability | Product outcome |
 | --- | --- | --- |
 | Complete | Keyboard command discovery | Discoverable shortcuts for workspaces and research controls |
-| Next | Workspace continuity | Restore the last asset, chart range, scenario and research filter |
-| Planned | Unified search and quick actions | Search assets, actions, evidence and decisions from one surface |
+| Complete | Workspace continuity | Restore the last workspace, chart range, scenario, filter and allocation draft |
+| Next | Unified search and quick actions | Search assets, actions, evidence and decisions from one surface |
 | Planned | Data-health monitor | Show freshness, missing fields, vendor status and last successful build |
 | Planned | Guided demo and empty states | Explain the portfolio case without hiding failure or missing-data states |
 | Planned | Portfolio snapshot import | Validate local CSV/JSON holdings without uploading private data |
