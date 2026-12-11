@@ -60,3 +60,26 @@ No source code or visual assets from these projects were copied.
 This was a pattern-level review. No Vibe-Research source code, data or visual
 assets were copied. Any future code reuse would require a separate review of the
 upstream license and attribution terms.
+
+## 2026-12-11
+
+| Source | Observed pattern | Decision | Cairn application |
+| --- | --- | --- | --- |
+| `simonlin1212/Vibe-Research` | `v2.2.8`, released 2026-11-28 under the MIT license, makes research records searchable by context while every retained report keeps source and evidence references; the current release also validates references before accepting a saved calculation | Adapt | Broaden the existing command surface into one keyboard-accessible search across commands, portfolio assets, evidence artifacts and decision records, then navigate directly to the selected object |
+
+### Accepted local change
+
+- Grouped search results by Commands, Assets, Evidence and Decisions.
+- Added asset results with current and policy weights that open the matching
+  allocation control.
+- Added evidence results that open the relevant contract, manifest or export
+  panel.
+- Added decision results from the public research ledger that open and focus the
+  exact ledger record.
+- Preserved keyboard selection and Enter-to-open behavior across every result
+  type.
+
+### Reuse boundary
+
+The repository is MIT-licensed, but this review used only the public README and
+release notes. No source code, data or visual assets were copied into Cairn.

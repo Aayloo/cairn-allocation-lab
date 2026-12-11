@@ -913,7 +913,7 @@
           </div>
 
           <div class="evidence-grid">
-            <article class="panel">
+            <article class="panel" id="data-manifest-panel">
               <span class="panel-kicker">Data manifest</span>
               <h2>Run conditions</h2>
               <div class="data-list">
@@ -938,7 +938,7 @@
             </article>
           </div>
 
-          <article class="panel contract-panel">
+          <article class="panel contract-panel" id="contract-panel">
             <div class="panel-head">
               <div>
                 <span class="panel-kicker">Data contract</span>
@@ -979,7 +979,7 @@
             </p>
           </article>
 
-          <article class="panel download-panel">
+          <article class="panel download-panel" id="export-pack-panel">
             <div>
               <span class="panel-kicker">Evidence pack</span>
               <h2>Inspect or reproduce</h2>
@@ -1070,8 +1070,8 @@ python -m http.server 8000</code></pre>
   <dialog class="command-dialog" id="command-dialog" aria-labelledby="command-title">
     <div class="command-head">
       <svg aria-hidden="true"><use href="#icon-search"/></svg>
-      <label class="sr-only" for="command-input" id="command-title">Search commands and portfolio metrics</label>
-      <input id="command-input" type="search" autocomplete="off" placeholder="Go to a workspace or inspect a metric…">
+      <label class="sr-only" for="command-input" id="command-title">Search commands, assets, evidence and decisions</label>
+      <input id="command-input" type="search" autocomplete="off" placeholder="Search assets, commands, evidence or decisions…">
       <button class="icon-button" id="command-close" type="button" aria-label="Close command palette">
         <svg aria-hidden="true"><use href="#icon-close"/></svg>
       </button>

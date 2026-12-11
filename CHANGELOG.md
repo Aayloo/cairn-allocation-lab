@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-11 — Unified search
+
+- Expanded the command palette into grouped search across commands, portfolio
+  assets, evidence artifacts and research-ledger decisions.
+- Added asset results with current and policy weights that open the matching
+  allocation control.
+- Added evidence results that navigate to the contract, manifest or export pack.
+- Added decision results that open and focus the exact ledger record.
+- Preserved keyboard selection and Enter-to-open behavior for every result type.
+- Reviewed Vibe-Research’s searchable research-record pattern without copying
+  source or visual assets.
+
 ## 2026-12-10 — Workspace continuity
 
 - Restored the last workspace, chart range, scenario assumptions and research

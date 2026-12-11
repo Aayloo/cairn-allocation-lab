@@ -258,11 +258,36 @@ try {
           document.querySelector('.sidebar [data-view-target="command"]').click();
           await new Promise((resolve) => setTimeout(resolve, 60));
           const trigger = document.querySelector("#command-trigger");
-          trigger.click();
-          await new Promise((resolve) => setTimeout(resolve, 80));
-          const opened = document.querySelector("#command-dialog").open;
-          document.querySelector("#command-close").click();
-          await new Promise((resolve) => setTimeout(resolve, 50));
+          const searchAndOpen = async (query) => {
+            trigger.click();
+            await new Promise((resolve) => setTimeout(resolve, 50));
+            const input = document.querySelector("#command-input");
+            input.value = query;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+            await new Promise((resolve) => setTimeout(resolve, 50));
+            const result = document.querySelector('[data-search-index="0"]');
+            const snapshot = {
+              dialogOpen: document.querySelector("#command-dialog").open,
+              groups: [...document.querySelectorAll(".command-group-label")].map((node) => node.textContent.trim()),
+              text: result?.textContent.trim() || "",
+              kind: result?.dataset.searchKind || "",
+            };
+            result?.click();
+            await new Promise((resolve) => setTimeout(resolve, 120));
+            return {
+              ...snapshot,
+              workspace: document.querySelector("#current-workspace").textContent.trim(),
+              focusedAsset: document.activeElement?.dataset?.allocationControl || "",
+              focusedTarget: document.activeElement?.id || "",
+              focusedDecision: document.activeElement?.dataset?.ledgerId || "",
+            };
+          };
+          const commandSearch = await searchAndOpen("Risk");
+          const assetSearch = await searchAndOpen("SPY");
+          const evidenceSearch = await searchAndOpen("Data contract");
+          const decisionSearch = await searchAndOpen("Freeze the initial");
+          document.querySelector('.sidebar [data-view-target="command"]').click();
+          await new Promise((resolve) => setTimeout(resolve, 60));
           document.querySelector("#shortcuts-trigger").click();
           await new Promise((resolve) => setTimeout(resolve, 50));
           const shortcutsOpened = document.querySelector("#shortcuts-dialog").open;
@@ -274,7 +299,11 @@ try {
           document.querySelector("#shortcuts-close").click();
           return {
             workspaceChecks,
-            commandOpened: opened,
+            commandSearch,
+            assetSearch,
+            evidenceSearch,
+            decisionSearch,
+            commandOpened: commandSearch.dialogOpen,
             commandClosed: !document.querySelector("#command-dialog").open,
             shortcutsOpened,
             shortcutsClosed: !document.querySelector("#shortcuts-dialog").open,
@@ -313,6 +342,22 @@ try {
       if (
         !value.commandOpened ||
         !value.commandClosed ||
+        value.commandSearch.kind !== "workspace" ||
+        !value.commandSearch.text.includes("Review portfolio risk") ||
+        value.commandSearch.workspace !== "Risk" ||
+        value.assetSearch.kind !== "asset" ||
+        !value.assetSearch.groups.includes("Assets") ||
+        !value.assetSearch.text.includes("US large-cap equity") ||
+        value.assetSearch.workspace !== "Allocation" ||
+        value.assetSearch.focusedAsset !== "SPY" ||
+        value.evidenceSearch.kind !== "evidence" ||
+        !value.evidenceSearch.groups.includes("Evidence") ||
+        value.evidenceSearch.workspace !== "Evidence" ||
+        value.evidenceSearch.focusedTarget !== "contract-panel" ||
+        value.decisionSearch.kind !== "decision" ||
+        !value.decisionSearch.groups.includes("Decisions") ||
+        value.decisionSearch.workspace !== "Research" ||
+        value.decisionSearch.focusedDecision !== "policy-freeze-2026-10-30" ||
         !value.shortcutsOpened ||
         !value.shortcutsClosed ||
         !value.shortcutsKeyboardOpened ||

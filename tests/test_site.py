@@ -185,3 +185,18 @@ def test_workspace_continuity_is_persisted_and_recoverable():
     assert "readWorkspaceState" in script
     assert "writeWorkspaceState" in script
     assert "Workspace context restored." in script
+
+
+def test_command_palette_searches_commands_assets_evidence_and_decisions():
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    script = (ROOT / "assets" / "js" / "cairn.js").read_text(encoding="utf-8")
+    assert "Search assets, commands, evidence or decisions" in html
+    assert 'id="contract-panel"' in html
+    assert 'id="data-manifest-panel"' in html
+    assert 'id="export-pack-panel"' in html
+    for group in ("Commands", "Assets", "Evidence", "Decisions"):
+        assert f'group: "{group}"' in script
+    assert "assetSearchItems" in script
+    assert "decisionSearchItems" in script
+    assert "executeSearchItem" in script
+    assert "data-ledger-id" in script

@@ -689,7 +689,7 @@
     container.innerHTML = entries.map((entry) => {
       const statusClass = `ledger-status--${entry.status.toLowerCase()}`;
       return `
-        <article class="ledger-entry" aria-labelledby="ledger-${entry.id}">
+        <article class="ledger-entry" data-ledger-id="${entry.id}" aria-labelledby="ledger-${entry.id}">
           <div class="ledger-entry-head">
             <span>${entry.date}</span>
             <span class="ledger-type">${entry.type}</span>
@@ -1209,49 +1209,156 @@
   if (canvas?.parentElement) chartObserver.observe(canvas.parentElement);
 
   let commandIndex = 0;
-  let filteredCommands = commands.slice();
+  const commandSearchItems = commands.map((command) => ({
+    ...command,
+    group: "Commands",
+    kind: command.target ? "Workspace" : "Action",
+    searchText: `${command.title} ${command.detail} ${command.shortcut || ""}`,
+  }));
+  const evidenceSearchItems = [
+    {
+      id: "evidence-contract",
+      group: "Evidence",
+      kind: "Evidence",
+      title: "Open the data contract",
+      detail: "Build fingerprint, source coverage and artifact validation",
+      icon: "evidence",
+      badge: "OPEN",
+      searchText: "evidence data contract manifest source coverage artifact hash validation",
+      action: { type: "element", target: "evidence", selector: "#contract-panel" },
+    },
+    {
+      id: "evidence-export-pack",
+      group: "Evidence",
+      kind: "Evidence",
+      title: "Open the export pack",
+      detail: "Workbook, memo, brief, contract and manifest downloads",
+      icon: "download",
+      badge: "OPEN",
+      searchText: "evidence export pack downloads artifact workbook memo brief manifest",
+      action: { type: "element", target: "evidence", selector: "#export-pack-panel" },
+    },
+    {
+      id: "evidence-research-memo",
+      group: "Evidence",
+      kind: "Evidence",
+      title: "Research memo",
+      detail: "Two-page public-data allocation review and investment-committee note",
+      icon: "research",
+      badge: "PDF",
+      searchText: "evidence research memo pdf investment committee allocation review",
+      action: { type: "element", target: "evidence", selector: "#export-pack-panel" },
+    },
+    {
+      id: "evidence-data-manifest",
+      group: "Evidence",
+      kind: "Evidence",
+      title: "Data manifest",
+      detail: "Coverage, source and revision conditions behind every result",
+      icon: "info",
+      badge: "JSON",
+      searchText: "evidence data manifest source coverage revision provenance json",
+      action: { type: "element", target: "evidence", selector: "#data-manifest-panel" },
+    },
+  ];
 
-  function renderCommands() {
+  function assetSearchItems() {
+    return Object.entries(results.ticker_labels || {}).map(([ticker, label]) => {
+      const current = Number(results.latest_weights?.[ticker] || 0);
+      const policy = Number(results.policy_weights?.[ticker] || 0);
+      return {
+        id: `asset-${ticker}`,
+        group: "Assets",
+        kind: "Asset",
+        title: `${label} · ${ticker}`,
+        detail: `Current ${format(current, "percent")} · policy ${format(policy, "percent")}`,
+        icon: "allocation",
+        badge: ticker,
+        searchText: `${ticker} ${label} ${allocationGroup(ticker)} allocation weight policy`,
+        action: { type: "asset", ticker },
+      };
+    });
+  }
+
+  function decisionSearchItems() {
+    return (researchLedger?.entries || []).map((entry) => ({
+      id: `decision-${entry.id}`,
+      group: "Decisions",
+      kind: "Decision",
+      title: entry.title,
+      detail: `${entry.date} · ${entry.type} · ${entry.status}`,
+      icon: "research",
+      badge: entry.type.toUpperCase(),
+      searchText: [
+        entry.title,
+        entry.summary,
+        entry.type,
+        entry.status,
+        ...entry.evidence,
+        ...entry.invalidation,
+      ].join(" "),
+      action: { type: "decision", entryId: entry.id },
+    }));
+  }
+
+  let filteredSearchItems = commandSearchItems.slice();
+
+  function allSearchItems() {
+    return [
+      ...commandSearchItems,
+      ...assetSearchItems(),
+      ...evidenceSearchItems,
+      ...decisionSearchItems(),
+    ];
+  }
+
+  function renderSearchResults() {
     if (!commandResults) return;
-    if (!filteredCommands.length) {
-      commandResults.innerHTML = '<div class="command-empty">No matching workspace or metric.</div>';
+    if (!filteredSearchItems.length) {
+      commandResults.innerHTML = '<div class="command-empty">No matching command, asset, evidence item or decision.</div>';
       return;
     }
-    commandResults.innerHTML = `
-      <div class="command-group-label">Workspaces</div>
-      ${filteredCommands.map((command, index) => `
-        <button class="command-result ${index === commandIndex ? "is-selected" : ""}" type="button" data-command-index="${index}">
-          <svg aria-hidden="true"><use href="#icon-${command.icon}"/></svg>
-          <span><strong>${command.title}</strong><small>${command.detail}</small></span>
-          <span>${command.shortcut}</span>
+    let currentGroup = "";
+    commandResults.innerHTML = filteredSearchItems.map((item, index) => {
+      const groupLabel = item.group !== currentGroup
+        ? `<div class="command-group-label">${item.group}</div>`
+        : "";
+      currentGroup = item.group;
+      return `
+        ${groupLabel}
+        <button class="command-result ${index === commandIndex ? "is-selected" : ""}" type="button" data-search-index="${index}" data-search-kind="${item.kind.toLowerCase()}">
+          <svg aria-hidden="true"><use href="#icon-${item.icon}"/></svg>
+          <span><strong>${item.title}</strong><small>${item.detail}</small></span>
+          <span>${item.badge || item.shortcut}</span>
         </button>
-      `).join("")}
-    `;
-    commandResults.querySelectorAll("[data-command-index]").forEach((button) => {
+      `;
+    }).join("");
+    commandResults.querySelectorAll("[data-search-index]").forEach((button) => {
       button.addEventListener("click", () => {
-        const command = filteredCommands[Number(button.dataset.commandIndex)];
+        const item = filteredSearchItems[Number(button.dataset.searchIndex)];
         closeCommandPalette();
-        executeCommand(command);
+        executeSearchItem(item);
       });
     });
   }
 
-  function filterCommands() {
+  function filterSearchResults() {
     const query = commandInput?.value.trim().toLowerCase() || "";
-    filteredCommands = commands.filter((command) =>
-      `${command.title} ${command.detail}`.toLowerCase().includes(query)
-    );
+    const candidates = query ? allSearchItems() : commandSearchItems;
+    filteredSearchItems = candidates
+      .filter((item) => `${item.searchText} ${item.detail}`.toLowerCase().includes(query))
+      .slice(0, 40);
     commandIndex = 0;
-    renderCommands();
+    renderSearchResults();
   }
 
   function openCommandPalette() {
     if (!commandDialog) return;
     if (shortcutsDialog?.open) closeShortcuts();
     commandIndex = 0;
-    filteredCommands = commands.slice();
+    filteredSearchItems = commandSearchItems.slice();
     if (commandInput) commandInput.value = "";
-    renderCommands();
+    renderSearchResults();
     commandDialog.showModal();
     commandTrigger?.setAttribute("aria-expanded", "true");
     window.setTimeout(() => commandInput?.focus(), 0);
@@ -1263,18 +1370,54 @@
     commandTrigger?.focus();
   }
 
-  function executeCommand(command) {
-    if (command.action === "shortcuts") {
+  let searchTargetTimer;
+  function focusSearchTarget(element) {
+    if (!element) return;
+    document.querySelectorAll(".is-search-target").forEach((node) => node.classList.remove("is-search-target"));
+    element.classList.add("is-search-target");
+    element.tabIndex = -1;
+    element.focus({ preventScroll: true });
+    element.scrollIntoView({
+      block: "center",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+    window.clearTimeout(searchTargetTimer);
+    searchTargetTimer = window.setTimeout(() => element.classList.remove("is-search-target"), 2400);
+  }
+
+  function executeSearchItem(item) {
+    if (!item) return;
+    if (item.action === "shortcuts") {
       openShortcuts();
       return;
     }
-    if (command.action === "reset-state") {
+    if (item.action === "reset-state") {
       workspaceStateKeys.forEach(removeWorkspaceState);
       showToast("Local workspace state cleared.");
       window.setTimeout(() => window.location.reload(), 180);
       return;
     }
-    if (command.target) showWorkspace(command.target, { focus: true });
+    if (item.action?.type === "asset") {
+      showWorkspace("allocation", { focus: true });
+      window.setTimeout(() => {
+        focusSearchTarget(document.querySelector(`[data-allocation-control="${item.action.ticker}"]`));
+      }, 40);
+      return;
+    }
+    if (item.action?.type === "element") {
+      showWorkspace(item.action.target, { focus: true });
+      window.setTimeout(() => focusSearchTarget(document.querySelector(item.action.selector)), 40);
+      return;
+    }
+    if (item.action?.type === "decision") {
+      setLedgerFilter("all");
+      showWorkspace("research", { focus: true });
+      window.setTimeout(() => {
+        focusSearchTarget(document.querySelector(`[data-ledger-id="${item.action.entryId}"]`));
+      }, 40);
+      return;
+    }
+    if (item.target) showWorkspace(item.target, { focus: true });
   }
 
   function openShortcuts() {
@@ -1293,7 +1436,7 @@
 
   commandTrigger?.addEventListener("click", openCommandPalette);
   commandClose?.addEventListener("click", closeCommandPalette);
-  commandInput?.addEventListener("input", filterCommands);
+  commandInput?.addEventListener("input", filterSearchResults);
   commandDialog?.addEventListener("click", (event) => {
     if (event.target === commandDialog) closeCommandPalette();
   });
@@ -1352,17 +1495,17 @@
     if (commandDialog?.open) {
       if (event.key === "ArrowDown") {
         event.preventDefault();
-        commandIndex = Math.min(filteredCommands.length - 1, commandIndex + 1);
-        renderCommands();
+        commandIndex = Math.min(filteredSearchItems.length - 1, commandIndex + 1);
+        renderSearchResults();
       } else if (event.key === "ArrowUp") {
         event.preventDefault();
         commandIndex = Math.max(0, commandIndex - 1);
-        renderCommands();
-      } else if (event.key === "Enter" && filteredCommands[commandIndex]) {
+        renderSearchResults();
+      } else if (event.key === "Enter" && filteredSearchItems[commandIndex]) {
         event.preventDefault();
-        const command = filteredCommands[commandIndex];
+        const item = filteredSearchItems[commandIndex];
         closeCommandPalette();
-        executeCommand(command);
+        executeSearchItem(item);
       }
       return;
     }

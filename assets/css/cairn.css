@@ -3438,6 +3438,12 @@ h1 {
   font-size: 0.58rem;
 }
 
+.is-search-target {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
 .command-empty {
   padding: 40px 18px;
   color: var(--faint);
