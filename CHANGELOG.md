@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-14 — Data-health monitor
+
+- Added a readiness monitor to the Evidence workspace with Healthy, Review
+  required, Checking and Unavailable states.
+- Surfaced market-data freshness, asset and column coverage, blocking metadata
+  gaps, build ID, vendor and artifact fingerprint count.
+- Added a Recheck action plus an explicit recovery message when required
+  artifacts cannot be loaded.
+- Integrated the monitor into unified search.
+- Reviewed OpenBB’s shared data-infrastructure pattern without copying source,
+  data or visual assets.
+
 ## 2026-12-11 — Unified search
 
 - Expanded the command palette into grouped search across commands, portfolio

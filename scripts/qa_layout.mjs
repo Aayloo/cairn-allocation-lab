@@ -255,6 +255,17 @@ try {
           const briefStatus = document.querySelector("#brief-status").textContent.trim();
           const briefFacts = document.querySelectorAll(".brief-fact").length;
           const exportLinks = document.querySelectorAll(".download-grid a").length;
+          document.querySelector('.sidebar [data-view-target="evidence"]').click();
+          await new Promise((resolve) => setTimeout(resolve, 60));
+          document.querySelector("#data-health-refresh").click();
+          await new Promise((resolve) => setTimeout(resolve, 240));
+          const healthStatus = document.querySelector("#data-health-status").textContent.trim();
+          const healthDataThrough = document.querySelector("#health-data-through").textContent.trim();
+          const healthGapCount = document.querySelector("#health-gap-count").textContent.trim();
+          const healthBuild = document.querySelector("#health-build-id").textContent.trim();
+          const healthVendor = document.querySelector("#health-vendor").textContent.trim();
+          const healthDetail = document.querySelector("#data-health-detail").textContent.trim();
+          const healthRefreshEnabled = !document.querySelector("#data-health-refresh").disabled;
           document.querySelector('.sidebar [data-view-target="command"]').click();
           await new Promise((resolve) => setTimeout(resolve, 60));
           const trigger = document.querySelector("#command-trigger");
@@ -335,6 +346,13 @@ try {
             briefStatus,
             briefFacts,
             exportLinks,
+            healthStatus,
+            healthDataThrough,
+            healthGapCount,
+            healthBuild,
+            healthVendor,
+            healthDetail,
+            healthRefreshEnabled,
           };
         })()`,
       });
@@ -388,6 +406,13 @@ try {
         value.briefStatus !== "Verified sources" ||
         value.briefFacts < 10 ||
         value.exportLinks !== 9 ||
+        value.healthStatus !== "Healthy" ||
+        value.healthDataThrough !== "2026-10-30" ||
+        value.healthGapCount !== "0 blocking gaps" ||
+        value.healthBuild !== "e1fa2908388ee43c" ||
+        !value.healthVendor.includes("Yahoo Finance") ||
+        !value.healthDetail.startsWith("Healthy:") ||
+        !value.healthRefreshEnabled ||
         value.workspaceChecks.some((check) => !check.visible || check.overflow || !check.heading)
       ) {
         throw new Error(`desktop interaction failed: ${JSON.stringify(value)}`);

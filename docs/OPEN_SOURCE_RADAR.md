@@ -83,3 +83,26 @@ upstream license and attribution terms.
 
 The repository is MIT-licensed, but this review used only the public README and
 release notes. No source code, data or visual assets were copied into Cairn.
+
+## 2026-12-14
+
+| Source | Observed pattern | Decision | Cairn application |
+| --- | --- | --- | --- |
+| `OpenBB-finance/OpenBB` | `Open-Data-Platform-v2.0.0`, published 2026-09-30, presents data integrations as shared infrastructure with provider, coverage and accuracy limitations visible to downstream users | Adapt | Add a compact readiness monitor to the Evidence workspace that joins the public manifest and artifact contract, exposing freshness, coverage, missing fields, fingerprint count, vendor state and recovery after a failed check |
+
+### Accepted local change
+
+- Added visible Healthy, Review required, Checking and Unavailable states.
+- Reported the latest market-data date, artifact-build lag, asset and column
+  coverage, blocking field gaps, build ID and vendor.
+- Checked that every listed artifact has a valid SHA-256 digest before marking
+  the data surface healthy.
+- Added a Recheck action and an explicit failure reason when the manifest or
+  contract cannot be loaded.
+- Added the monitor to unified search so users can jump directly to its status.
+
+### Reuse boundary
+
+This was a documentation-level review. The current GitHub repository did not
+declare a recognized SPDX license through the API, so no source code, data or
+visual assets were reused. Cairn implements its own public-data checks.

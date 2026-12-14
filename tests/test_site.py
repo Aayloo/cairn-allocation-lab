@@ -200,3 +200,19 @@ def test_command_palette_searches_commands_assets_evidence_and_decisions():
     assert "decisionSearchItems" in script
     assert "executeSearchItem" in script
     assert "data-ledger-id" in script
+
+
+def test_evidence_workspace_exposes_data_health_diagnostics():
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    script = (ROOT / "assets" / "js" / "cairn.js").read_text(encoding="utf-8")
+    assert 'id="data-health-panel"' in html
+    assert 'id="data-health-status"' in html
+    assert 'id="health-data-through"' in html
+    assert 'id="health-gap-count"' in html
+    assert 'id="health-build-id"' in html
+    assert 'id="health-vendor"' in html
+    assert 'id="data-health-refresh"' in html
+    assert "renderDataHealth" in script
+    assert "Data health monitor" in script
+    assert "No required-field or asset-coverage gaps" in script
+    assert "The data-health check could not load" in script

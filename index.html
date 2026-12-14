@@ -912,6 +912,49 @@
             <div><span>04</span><strong>Narrate</strong><p>The interface explains computed results and labels every limitation.</p></div>
           </div>
 
+          <article class="panel data-health-panel" id="data-health-panel">
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker">Data health</span>
+                <h2 id="data-health-title">Know what is ready before trusting the output</h2>
+              </div>
+              <div class="data-health-actions">
+                <span class="signal-chip signal-chip--pending" id="data-health-status" role="status">Checking</span>
+                <button class="text-action" id="data-health-refresh" type="button">Recheck</button>
+              </div>
+            </div>
+            <div class="data-health-grid">
+              <div class="health-cell">
+                <span>Market data through</span>
+                <strong id="health-data-through">—</strong>
+                <small id="health-freshness">Checking observation date</small>
+              </div>
+              <div class="health-cell">
+                <span>Coverage</span>
+                <strong id="health-asset-count">—</strong>
+                <small>Manifest assets and columns</small>
+              </div>
+              <div class="health-cell">
+                <span>Missing fields</span>
+                <strong id="health-gap-count">—</strong>
+                <small id="health-gap-list">Checking required metadata</small>
+              </div>
+              <div class="health-cell">
+                <span>Last successful build</span>
+                <strong id="health-build-id">—</strong>
+                <small id="health-last-success">Checking artifact contract</small>
+              </div>
+              <div class="health-cell health-cell--wide">
+                <span>Vendor and artifact state</span>
+                <strong id="health-vendor">—</strong>
+                <small id="health-vendor-status">Checking public data manifest</small>
+              </div>
+            </div>
+            <p class="data-health-detail" id="data-health-detail" aria-live="polite">
+              Checking freshness, coverage and artifact integrity.
+            </p>
+          </article>
+
           <div class="evidence-grid">
             <article class="panel" id="data-manifest-panel">
               <span class="panel-kicker">Data manifest</span>

@@ -939,6 +939,9 @@
 
   async function loadDataContract() {
     const status = document.querySelector("#contract-status");
+    const healthStatus = document.querySelector("#data-health-status");
+    const refresh = document.querySelector("#data-health-refresh");
+    refresh?.setAttribute("disabled", "");
     try {
       const [manifestResponse, contractResponse] = await Promise.all([
         fetch("assets/data/data_manifest.json"),
@@ -957,6 +960,7 @@
       setText("#contract-artifact-count", `${Object.keys(contract.artifacts || {}).length} verified`);
       setText("#contract-source", manifest.source);
       setText("#contract-coverage", `${manifest.start} → ${manifest.end}`);
+      renderDataHealth(manifest, contract);
       if (status) {
         status.textContent = "Verified";
         status.classList.remove("signal-chip--pending", "signal-chip--error");
@@ -968,6 +972,73 @@
         status.classList.remove("signal-chip--pending", "signal-chip--verified");
         status.classList.add("signal-chip--error");
       }
+      if (healthStatus) {
+        healthStatus.textContent = "Unavailable";
+        healthStatus.classList.remove("signal-chip--pending", "signal-chip--positive", "signal-chip--verified");
+        healthStatus.classList.add("signal-chip--error");
+      }
+      setText("#health-data-through", "—");
+      setText("#health-freshness", "No successful check");
+      setText("#health-asset-count", "—");
+      setText("#health-gap-count", "Load failed");
+      setText("#health-gap-list", "Required artifacts are unavailable");
+      setText("#health-build-id", "—");
+      setText("#health-last-success", "No successful build loaded");
+      setText("#health-vendor", "—");
+      setText("#health-vendor-status", "No successful response");
+      setText("#data-health-detail", "The data-health check could not load the manifest and contract. Use Recheck after the local artifacts are restored.");
+    } finally {
+      refresh?.removeAttribute("disabled");
+    }
+  }
+
+  function renderDataHealth(manifest, contract) {
+    const manifestTickers = Object.keys(manifest.tickers || {});
+    const resultTickers = Object.keys(results.latest_weights || {});
+    const artifacts = Object.entries(contract.artifacts || {});
+    const requiredManifestFields = ["source", "start", "end", "rows", "columns", "tickers", "data_sha256", "schema_version"];
+    const missingTickers = resultTickers.filter((ticker) => !manifestTickers.includes(ticker));
+    const extraTickers = manifestTickers.filter((ticker) => !resultTickers.includes(ticker));
+    const missingManifestFields = requiredManifestFields.filter((field) => !manifest[field]);
+    const missingArtifactDigests = artifacts
+      .filter(([, artifact]) => !/^[a-f0-9]{64}$/i.test(artifact?.sha256 || ""))
+      .map(([path]) => path);
+    const gaps = [
+      missingTickers.length ? `Result universe missing ${missingTickers.join(", ")}` : "",
+      extraTickers.length ? `Manifest has unreported ${extraTickers.join(", ")}` : "",
+      missingManifestFields.length ? `Manifest missing ${missingManifestFields.join(", ")}` : "",
+      manifest.raw_redistributed ? "Raw vendor data redistribution needs review" : "",
+      !artifacts.length ? "Artifact contract has no fingerprinted files" : "",
+      missingArtifactDigests.length ? `${missingArtifactDigests.length} artifacts lack a valid digest` : "",
+    ].filter(Boolean);
+    const end = new Date(`${manifest.end}T00:00:00`);
+    const artifactDate = new Date(`${results.as_of}T00:00:00`);
+    const lagDays = Number.isFinite(end.getTime()) && Number.isFinite(artifactDate.getTime())
+      ? Math.max(0, Math.round((artifactDate - end) / 86_400_000))
+      : null;
+
+    setText("#health-data-through", manifest.end || "—");
+    setText("#health-freshness", lagDays === null
+      ? "Artifact date unavailable"
+      : `${lagDays}-day lag at artifact build · as of ${results.as_of || "—"}`);
+    setText("#health-asset-count", `${manifestTickers.length} assets · ${manifest.columns ?? "—"} columns`);
+    setText("#health-gap-count", `${gaps.length} blocking gap${gaps.length === 1 ? "" : "s"}`);
+    setText("#health-gap-list", gaps.length ? gaps.join(" · ") : "No required-field or asset-coverage gaps");
+    setText("#health-build-id", contract.build_id || "—");
+    setText("#health-last-success", `Fingerprinted artifacts through ${manifest.end || "—"}`);
+    setText("#health-vendor", manifest.source || "Unknown source");
+    setText("#health-vendor-status", manifest.raw_redistributed
+      ? "Review raw-data redistribution before release"
+      : `${artifacts.length} artifacts fingerprinted · raw data not redistributed`);
+    setText("#data-health-detail", gaps.length
+      ? `Review required: ${gaps.join("; ")}.`
+      : "Healthy: the public manifest, result universe and artifact digests satisfy the displayed checks.");
+
+    const healthStatus = document.querySelector("#data-health-status");
+    if (healthStatus) {
+      healthStatus.textContent = gaps.length ? "Review required" : "Healthy";
+      healthStatus.classList.remove("signal-chip--pending", "signal-chip--error", "signal-chip--positive", "signal-chip--verified");
+      healthStatus.classList.add(gaps.length ? "signal-chip--error" : "signal-chip--positive");
     }
   }
 
@@ -1226,6 +1297,17 @@
       badge: "OPEN",
       searchText: "evidence data contract manifest source coverage artifact hash validation",
       action: { type: "element", target: "evidence", selector: "#contract-panel" },
+    },
+    {
+      id: "evidence-data-health",
+      group: "Evidence",
+      kind: "Evidence",
+      title: "Data health monitor",
+      detail: "Freshness, asset coverage, missing fields and last successful build",
+      icon: "info",
+      badge: "CHECK",
+      searchText: "evidence data health freshness coverage missing fields gaps build vendor status retry",
+      action: { type: "element", target: "evidence", selector: "#data-health-panel" },
     },
     {
       id: "evidence-export-pack",
@@ -1532,6 +1614,16 @@
   renderStaticModules();
   initializeAllocationBuilder();
   initializeScenarioLab();
+  document.querySelector("#data-health-refresh")?.addEventListener("click", () => {
+    const healthStatus = document.querySelector("#data-health-status");
+    if (healthStatus) {
+      healthStatus.textContent = "Checking";
+      healthStatus.classList.remove("signal-chip--positive", "signal-chip--error", "signal-chip--verified");
+      healthStatus.classList.add("signal-chip--pending");
+    }
+    setText("#data-health-detail", "Rechecking freshness, coverage and artifact integrity.");
+    loadDataContract();
+  });
   loadDataContract();
   loadResearchLedger();
   loadResearchBrief();
