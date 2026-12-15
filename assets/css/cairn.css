@@ -3552,6 +3552,159 @@ h1 {
   margin-right: 3px;
 }
 
+.tour-rail {
+  position: fixed;
+  z-index: 65;
+  right: 24px;
+  bottom: 24px;
+  width: min(410px, calc(100vw - 32px));
+  padding: 17px;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 92% 0, rgba(102, 215, 170, 0.12), transparent 12rem),
+    #0c1119;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.52);
+}
+
+.tour-rail[hidden] {
+  display: none;
+}
+
+.tour-head,
+.tour-head > div,
+.tour-controls {
+  display: flex;
+  align-items: center;
+}
+
+.tour-head,
+.tour-controls {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tour-head > div {
+  gap: 10px;
+}
+
+.tour-kicker,
+.tour-progress,
+.tour-step-label {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tour-kicker {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.tour-progress,
+.tour-step-label {
+  color: var(--faint);
+}
+
+.tour-body {
+  margin-top: 16px;
+}
+
+.tour-body h2 {
+  margin: 7px 0 8px;
+  font-size: 1.4rem;
+  line-height: 1.15;
+}
+
+.tour-body > p,
+.tour-action p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.73rem;
+  line-height: 1.6;
+}
+
+.tour-action {
+  margin-top: 13px;
+  padding: 12px;
+  background: rgba(102, 215, 170, 0.055);
+  border: 1px solid rgba(102, 215, 170, 0.16);
+  border-radius: 8px;
+}
+
+.tour-action span {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--accent);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.tour-progress-track {
+  height: 3px;
+  overflow: hidden;
+  margin-top: 16px;
+  background: var(--line);
+  border-radius: 99px;
+}
+
+.tour-progress-track i {
+  display: block;
+  width: 20%;
+  height: 100%;
+  background: var(--accent);
+  transition: width 180ms ease;
+}
+
+.tour-controls {
+  margin-top: 14px;
+}
+
+.tour-button {
+  min-height: 38px;
+  padding: 0 14px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  font-size: 0.68rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.tour-button:hover {
+  color: var(--text);
+  border-color: var(--line-strong);
+}
+
+.tour-button:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.tour-button--primary {
+  color: #07120d;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.tour-button--primary:hover {
+  color: #07120d;
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+@media (max-width: 900px) {
+  .tour-rail {
+    right: 16px;
+    bottom: 82px;
+  }
+}
+
 .shortcuts-dialog {
   width: min(520px, calc(100vw - 32px));
 }

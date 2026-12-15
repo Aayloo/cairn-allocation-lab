@@ -216,3 +216,24 @@ def test_evidence_workspace_exposes_data_health_diagnostics():
     assert "Data health monitor" in script
     assert "No required-field or asset-coverage gaps" in script
     assert "The data-health check could not load" in script
+
+
+def test_guided_walkthrough_exposes_a_traceable_decision_path():
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    script = (ROOT / "assets" / "js" / "cairn.js").read_text(encoding="utf-8")
+    radar = (ROOT / "docs" / "OPEN_SOURCE_RADAR.md").read_text(encoding="utf-8")
+    optimization = (ROOT / "docs" / "OPTIMIZATION_ROADMAP.md").read_text(encoding="utf-8")
+    assert 'id="tour-launcher"' in html
+    assert 'id="tour-rail"' in html and "hidden" in html
+    assert 'id="tour-progress"' in html
+    assert 'id="tour-step-title"' in html
+    assert 'id="tour-step-copy"' in html
+    assert 'id="tour-prev"' in html
+    assert 'id="tour-next"' in html
+    assert "const guidedSteps" in script
+    assert "Start guided walkthrough" in script
+    assert "Frame the research portfolio" in script
+    assert "Verify readiness before reuse" in script
+    assert "FinRobot Desktop v0.1.0" in radar
+    assert "| Complete | Guided demo and empty states |" in optimization
+    assert "| Next | Portfolio snapshot import |" in optimization

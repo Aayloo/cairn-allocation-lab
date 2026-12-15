@@ -20,8 +20,8 @@ and product reliability rather than adding more top-level pages.
 | Complete | Workspace continuity | Restore the last workspace, chart range, scenario, filter and allocation draft |
 | Complete | Unified search and quick actions | Search assets, actions, evidence and decisions from one surface |
 | Complete | Data-health monitor | Show freshness, missing fields, vendor status and last successful build |
-| Next | Guided demo and empty states | Explain the portfolio case without hiding failure or missing-data states |
-| Planned | Portfolio snapshot import | Validate local CSV/JSON holdings without uploading private data |
+| Complete | Guided demo and empty states | Explain the portfolio case without hiding failure or missing-data states |
+| Next | Portfolio snapshot import | Validate local CSV/JSON holdings without uploading private data |
 | Planned | Saved model portfolios | Keep policy, current and challenger portfolios with versioned names |
 | Planned | Rebalance ticket | Turn a valid draft into an inspectable trade instruction sheet |
 | Planned | Insurance constraint layer | Add duration gaps, liquidity floors and capital-style constraints |

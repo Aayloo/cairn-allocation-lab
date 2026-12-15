@@ -16,6 +16,8 @@
   const shortcutsTrigger = document.querySelector("#shortcuts-trigger");
   const shortcutsDialog = document.querySelector("#shortcuts-dialog");
   const shortcutsClose = document.querySelector("#shortcuts-close");
+  const tourRail = document.querySelector("#tour-rail");
+  const tourLauncher = document.querySelector("#tour-launcher");
   const toast = document.querySelector("#toast");
   const tooltip = document.querySelector("#chart-tooltip");
   const canvas = document.querySelector("#performance-chart");
@@ -101,6 +103,7 @@
     { title: "Explain performance", detail: "Return contribution and calendar years", icon: "attribution", target: "attribution", shortcut: "G P" },
     { title: "Read research thesis", detail: "Decision record, falsification conditions and roadmap", icon: "research", target: "research", shortcut: "G S" },
     { title: "Audit the evidence", detail: "Data lineage, tests and downloads", icon: "evidence", target: "evidence", shortcut: "G E" },
+    { title: "Start guided walkthrough", detail: "Trace one allocation decision from scope to evidence", icon: "arrow", action: "tour", shortcut: "GUIDE" },
     { title: "Keyboard shortcuts", detail: "Open the Cairn command reference", icon: "keyboard", action: "shortcuts", shortcut: "?" },
     { title: "Reset local workspace state", detail: "Clear saved range, scenario, filters and allocation draft", icon: "close", action: "reset-state", shortcut: "LOCAL" },
   ];
@@ -1453,12 +1456,14 @@
   }
 
   let searchTargetTimer;
-  function focusSearchTarget(element) {
+  function focusSearchTarget(element, { focus = true } = {}) {
     if (!element) return;
     document.querySelectorAll(".is-search-target").forEach((node) => node.classList.remove("is-search-target"));
     element.classList.add("is-search-target");
-    element.tabIndex = -1;
-    element.focus({ preventScroll: true });
+    if (focus) {
+      element.tabIndex = -1;
+      element.focus({ preventScroll: true });
+    }
     element.scrollIntoView({
       block: "center",
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
@@ -1467,8 +1472,97 @@
     searchTargetTimer = window.setTimeout(() => element.classList.remove("is-search-target"), 2400);
   }
 
+  const guidedSteps = [
+    {
+      workspace: "command",
+      selector: ".summary-band",
+      label: "01 · Command",
+      title: "Frame the research portfolio",
+      copy: "Start with the paper portfolio and its stated conclusion. The 60/40 reference led on full-sample return and Sharpe; the trend overlay did not establish decisive alpha.",
+      action: "Confirm the question: are we explaining a result, defending a policy, or testing a change?",
+    },
+    {
+      workspace: "allocation",
+      selector: "#allocation-controls",
+      label: "02 · Allocation",
+      title: "Compare policy with the working draft",
+      copy: "Inspect policy weights, current capital and the editable draft together. Concentration, equity, cash and full-investment checks remain visible before a draft is accepted.",
+      action: "Find one asset and note the difference between its current weight and policy target.",
+    },
+    {
+      workspace: "risk",
+      selector: '[data-scenario-preset="rates"]',
+      label: "03 · Risk",
+      title: "Stress explicit assumptions",
+      copy: "The scenario lab separates rate, equity, credit and FX effects. Choose Rates +100 bp to see which assets drive the result and which limitations remain.",
+      action: "Compare the scenario contribution with the historical risk decomposition above it.",
+    },
+    {
+      workspace: "research",
+      selector: "#research-brief-sections",
+      label: "04 · Research",
+      title: "Audit the thesis and its falsifiers",
+      copy: "Read the source-linked brief, then inspect the decision ledger. Each retained decision states both its evidence and the conditions that would overturn it.",
+      action: "Open one ledger decision and identify the evidence that would change the conclusion.",
+    },
+    {
+      workspace: "evidence",
+      selector: "#data-health-panel",
+      label: "05 · Evidence",
+      title: "Verify readiness before reuse",
+      copy: "Finish at the data-health monitor. Check freshness, missing fields, artifact fingerprints and exports before a number leaves the cockpit.",
+      action: "Confirm the build fingerprint and the source before downloading an artifact.",
+    },
+  ];
+  let guidedStepIndex = 0;
+
+  function showGuidedStep(index) {
+    guidedStepIndex = Math.max(0, Math.min(guidedSteps.length - 1, index));
+    const step = guidedSteps[guidedStepIndex];
+    const progress = guidedStepIndex + 1;
+    const previous = document.querySelector("#tour-prev");
+    const next = document.querySelector("#tour-next");
+    const fill = document.querySelector("#tour-progress-fill");
+    setText("#tour-progress", `${progress} / ${guidedSteps.length}`);
+    setText("#tour-step-label", step.label);
+    setText("#tour-step-title", step.title);
+    setText("#tour-step-copy", step.copy);
+    setText("#tour-step-action", step.action);
+    if (previous) previous.disabled = guidedStepIndex === 0;
+    if (next) next.textContent = progress === guidedSteps.length ? "Finish walkthrough" : "Next step";
+    if (fill) fill.style.width = `${(progress / guidedSteps.length) * 100}%`;
+    showWorkspace(step.workspace, { focus: false });
+    window.setTimeout(() => {
+      focusSearchTarget(document.querySelector(step.selector), { focus: false });
+    }, 50);
+  }
+
+  function startGuidedTour() {
+    if (!tourRail) return;
+    tourRail.hidden = false;
+    showGuidedStep(0);
+    window.setTimeout(() => document.querySelector("#tour-next")?.focus(), 0);
+  }
+
+  function closeGuidedTour({ complete = false } = {}) {
+    if (!tourRail) return;
+    tourRail.hidden = true;
+    document.querySelectorAll(".is-search-target").forEach((node) => node.classList.remove("is-search-target"));
+    if (complete) showToast("Guided walkthrough complete.");
+    const activePanel = document.querySelector("[data-view-panel]:not([hidden])");
+    const heading = activePanel?.querySelector("h1, h2");
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
+  }
+
   function executeSearchItem(item) {
     if (!item) return;
+    if (item.action === "tour") {
+      startGuidedTour();
+      return;
+    }
     if (item.action === "shortcuts") {
       openShortcuts();
       return;
@@ -1527,6 +1621,13 @@
   shortcutsDialog?.addEventListener("click", (event) => {
     if (event.target === shortcutsDialog) closeShortcuts({ restoreFocus: true });
   });
+  tourLauncher?.addEventListener("click", startGuidedTour);
+  document.querySelector("#tour-prev")?.addEventListener("click", () => showGuidedStep(guidedStepIndex - 1));
+  document.querySelector("#tour-next")?.addEventListener("click", () => {
+    if (guidedStepIndex === guidedSteps.length - 1) closeGuidedTour({ complete: true });
+    else showGuidedStep(guidedStepIndex + 1);
+  });
+  document.querySelector("#tour-exit")?.addEventListener("click", () => closeGuidedTour());
 
   document.querySelector("#copy-command")?.addEventListener("click", async () => {
     const command = document.querySelector("#reproduce-command")?.textContent || "";
@@ -1570,7 +1671,8 @@
     if (event.key === "Escape") {
       if (commandDialog?.open) closeCommandPalette();
       else if (shortcutsDialog?.open) closeShortcuts({ restoreFocus: true });
-      else closeMenu({ restoreFocus: true });
+      else if (document.body.classList.contains("nav-open")) closeMenu({ restoreFocus: true });
+      else if (tourRail && !tourRail.hidden) closeGuidedTour();
       pendingGo = false;
       return;
     }

@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-15 — Guided walkthrough
+
+- Added a five-step guided rail that traces one allocation decision across
+  Command, Allocation, Risk, Research and Evidence.
+- Highlighted the relevant portfolio summary, allocation controls, rate
+  scenario, source-linked brief and data-health monitor on each step.
+- Added Back, Next, Finish and Escape dismissal with clear progress and focus
+  recovery.
+- Added launcher and command-palette entry points without introducing a separate
+  demo dataset.
+- Reviewed FinRobot’s traceable analyst-workflow pattern without copying source
+  or visual assets.
+
 ## 2026-12-14 — Data-health monitor
 
 - Added a readiness monitor to the Evidence workspace with Healthy, Review

@@ -186,6 +186,9 @@
                 Open allocation
                 <svg aria-hidden="true"><use href="#icon-arrow"/></svg>
               </button>
+              <button class="button button-ghost" id="tour-launcher" type="button">
+                Start guided walkthrough
+              </button>
               <a class="button button-ghost" href="reports/2026-10.md">
                 Read decision memo
               </a>
@@ -1089,6 +1092,32 @@ python -m http.server 8000</code></pre>
         <span>Research only. Not investment advice. No real money.</span>
         <a href="DISCLAIMER.md">Disclaimer</a>
       </footer>
+
+      <aside class="tour-rail" id="tour-rail" role="region" aria-labelledby="tour-step-title" hidden>
+        <div class="tour-head">
+          <div>
+            <span class="tour-kicker">Guided walkthrough</span>
+            <span class="tour-progress" id="tour-progress">1 / 5</span>
+          </div>
+          <button class="icon-button" id="tour-exit" type="button" aria-label="Exit guided walkthrough">
+            <svg aria-hidden="true"><use href="#icon-close"/></svg>
+          </button>
+        </div>
+        <div class="tour-body" aria-live="polite">
+          <span class="tour-step-label" id="tour-step-label">01 · Command</span>
+          <h2 id="tour-step-title">Frame the research portfolio</h2>
+          <p id="tour-step-copy"></p>
+          <div class="tour-action">
+            <span>Try this</span>
+            <p id="tour-step-action"></p>
+          </div>
+        </div>
+        <div class="tour-progress-track" aria-hidden="true"><i id="tour-progress-fill"></i></div>
+        <div class="tour-controls">
+          <button class="tour-button" id="tour-prev" type="button">Back</button>
+          <button class="tour-button tour-button--primary" id="tour-next" type="button">Next step</button>
+        </div>
+      </aside>
     </div>
   </div>
 
@@ -1141,6 +1170,7 @@ python -m http.server 8000</code></pre>
       <div><span>Open command palette</span><span><kbd>Ctrl</kbd><kbd>K</kbd></span></div>
       <div><span>Quick command search</span><kbd>/</kbd></div>
       <div><span>Keyboard shortcuts</span><kbd>?</kbd></div>
+      <div><span>Guided walkthrough</span><span>Command palette → Start</span></div>
       <div><span>Command center</span><span><kbd>G</kbd><kbd>D</kbd></span></div>
       <div><span>Allocation</span><span><kbd>G</kbd><kbd>A</kbd></span></div>
       <div><span>Risk</span><span><kbd>G</kbd><kbd>R</kbd></span></div>

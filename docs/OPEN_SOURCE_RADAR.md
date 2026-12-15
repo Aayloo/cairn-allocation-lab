@@ -106,3 +106,27 @@ release notes. No source code, data or visual assets were copied into Cairn.
 This was a documentation-level review. The current GitHub repository did not
 declare a recognized SPDX license through the API, so no source code, data or
 visual assets were reused. Cairn implements its own public-data checks.
+
+## 2026-12-15
+
+| Source | Observed pattern | Decision | Cairn application |
+| --- | --- | --- | --- |
+| `AI4Finance-Foundation/FinRobot` | `FinRobot Desktop v0.1.0`, published 2026-07-07 under Apache-2.0, presents one traceable analyst path from market data through valuation, challenge and synthesis to an investment-committee report, with audit operators and caveats kept beside the output | Adapt | Add a five-step guided rail that moves a new user through one allocation decision across the existing Command, Allocation, Risk, Research and Evidence workspaces while highlighting the relevant control or artifact |
+
+### Accepted local change
+
+- Added a visible “Start guided walkthrough” launcher and a command-palette
+  entry.
+- Added a persistent, dismissible rail with step progress, plain-language
+  context, a concrete task and Back, Next and Finish controls.
+- Each step opens the relevant existing workspace and highlights the portfolio
+  summary, allocation controls, rate scenario, research brief or data-health
+  monitor without fabricating a separate demo dataset.
+- Added Escape dismissal and moved focus to the active workspace heading when
+  the walkthrough closes.
+
+### Reuse boundary
+
+The repository is Apache-2.0 licensed. This review used only the public README
+and release notes; no source code, data or visual assets were copied. Any later
+code reuse would require preserving the upstream license and attribution terms.

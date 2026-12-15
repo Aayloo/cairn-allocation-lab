@@ -268,6 +268,36 @@ try {
           const healthRefreshEnabled = !document.querySelector("#data-health-refresh").disabled;
           document.querySelector('.sidebar [data-view-target="command"]').click();
           await new Promise((resolve) => setTimeout(resolve, 60));
+          document.querySelector("#tour-launcher").click();
+          await new Promise((resolve) => setTimeout(resolve, 120));
+          const tourSteps = [{
+            progress: document.querySelector("#tour-progress").textContent.trim(),
+            title: document.querySelector("#tour-step-title").textContent.trim(),
+            workspace: document.querySelector("#current-workspace").textContent.trim(),
+            highlighted: document.querySelector(".is-search-target")?.matches(".summary-band") || false,
+          }];
+          for (let step = 0; step < 4; step += 1) {
+            document.querySelector("#tour-next").click();
+            await new Promise((resolve) => setTimeout(resolve, 120));
+            const targetSelectors = ["#allocation-controls", '[data-scenario-preset="rates"]', "#research-brief-sections", "#data-health-panel"];
+            tourSteps.push({
+              progress: document.querySelector("#tour-progress").textContent.trim(),
+              title: document.querySelector("#tour-step-title").textContent.trim(),
+              workspace: document.querySelector("#current-workspace").textContent.trim(),
+              highlighted: Boolean(document.querySelector(".is-search-target" + targetSelectors[step])),
+            });
+          }
+          const tourFinalLabel = document.querySelector("#tour-next").textContent.trim();
+          document.querySelector("#tour-next").click();
+          await new Promise((resolve) => setTimeout(resolve, 40));
+          const tourResult = {
+            steps: tourSteps,
+            finalLabel: tourFinalLabel,
+            closed: document.querySelector("#tour-rail").hidden,
+            toast: document.querySelector("#toast").textContent.trim(),
+          };
+          document.querySelector('.sidebar [data-view-target="command"]').click();
+          await new Promise((resolve) => setTimeout(resolve, 60));
           const trigger = document.querySelector("#command-trigger");
           const searchAndOpen = async (query) => {
             trigger.click();
@@ -353,6 +383,7 @@ try {
             healthVendor,
             healthDetail,
             healthRefreshEnabled,
+            tourResult,
           };
         })()`,
       });
@@ -413,6 +444,22 @@ try {
         !value.healthVendor.includes("Yahoo Finance") ||
         !value.healthDetail.startsWith("Healthy:") ||
         !value.healthRefreshEnabled ||
+        value.tourResult.steps.length !== 5 ||
+        value.tourResult.steps[0].progress !== "1 / 5" ||
+        value.tourResult.steps[0].workspace !== "Command" ||
+        !value.tourResult.steps[0].highlighted ||
+        value.tourResult.steps[1].workspace !== "Allocation" ||
+        !value.tourResult.steps[1].highlighted ||
+        value.tourResult.steps[2].workspace !== "Risk" ||
+        !value.tourResult.steps[2].highlighted ||
+        value.tourResult.steps[3].workspace !== "Research" ||
+        !value.tourResult.steps[3].highlighted ||
+        value.tourResult.steps[4].progress !== "5 / 5" ||
+        value.tourResult.steps[4].workspace !== "Evidence" ||
+        !value.tourResult.steps[4].highlighted ||
+        value.tourResult.finalLabel !== "Finish walkthrough" ||
+        !value.tourResult.closed ||
+        value.tourResult.toast !== "Guided walkthrough complete." ||
         value.workspaceChecks.some((check) => !check.visible || check.overflow || !check.heading)
       ) {
         throw new Error(`desktop interaction failed: ${JSON.stringify(value)}`);
