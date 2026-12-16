@@ -3705,6 +3705,229 @@ h1 {
   }
 }
 
+.snapshot-dialog {
+  width: min(760px, calc(100vw - 32px));
+  max-height: min(820px, calc(100vh - 48px));
+}
+
+.snapshot-body {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+}
+
+.snapshot-privacy {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 12px 13px;
+  color: var(--muted);
+  background: rgba(102, 215, 170, 0.055);
+  border: 1px solid rgba(102, 215, 170, 0.16);
+  border-radius: 8px;
+}
+
+.snapshot-privacy svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.7;
+}
+
+.snapshot-privacy p {
+  margin: 0;
+  font-size: 0.7rem;
+  line-height: 1.55;
+}
+
+.snapshot-privacy strong {
+  color: var(--text-soft);
+}
+
+.snapshot-source,
+.snapshot-status-row,
+.snapshot-footer,
+.snapshot-preview-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.snapshot-source .text-action {
+  min-height: 38px;
+}
+
+#snapshot-file-name {
+  margin-left: auto;
+  color: var(--faint);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+}
+
+.snapshot-body > label {
+  color: var(--text-soft);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+#snapshot-input {
+  width: 100%;
+  min-height: 184px;
+  padding: 12px;
+  resize: vertical;
+  color: var(--text);
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  outline: 0;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  line-height: 1.55;
+}
+
+#snapshot-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(102, 215, 170, 0.12);
+}
+
+.snapshot-status-row {
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.snapshot-status-row small {
+  max-width: 490px;
+  color: var(--faint);
+  font-size: 0.63rem;
+  line-height: 1.5;
+}
+
+.snapshot-issues {
+  margin: 0;
+  padding: 11px 14px 11px 31px;
+  color: var(--negative);
+  background: rgba(244, 135, 122, 0.055);
+  border: 1px solid rgba(244, 135, 122, 0.22);
+  border-radius: 8px;
+  font-size: 0.68rem;
+  line-height: 1.55;
+}
+
+.snapshot-preview {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+
+.snapshot-preview-head {
+  justify-content: space-between;
+  padding: 11px 12px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.snapshot-preview-head span {
+  color: var(--faint);
+  font-size: 0.61rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.snapshot-preview-head strong {
+  color: var(--text-soft);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 500;
+}
+
+.snapshot-preview table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.snapshot-preview th,
+.snapshot-preview td {
+  padding: 9px 11px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+}
+
+.snapshot-preview th:first-child,
+.snapshot-preview td:first-child {
+  text-align: left;
+}
+
+.snapshot-preview th {
+  color: var(--faint);
+  font-size: 0.58rem;
+  font-weight: 500;
+}
+
+.snapshot-preview td {
+  color: var(--muted);
+}
+
+.snapshot-preview td strong,
+.snapshot-preview td small {
+  display: block;
+}
+
+.snapshot-preview td strong {
+  color: var(--text-soft);
+  font-weight: 600;
+}
+
+.snapshot-preview td small {
+  margin-top: 2px;
+  color: var(--faint);
+  font-family: inherit;
+  font-size: 0.57rem;
+}
+
+.snapshot-preview tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.snapshot-footer {
+  justify-content: flex-end;
+  padding: 13px 18px;
+  border-top: 1px solid var(--line);
+}
+
+.snapshot-footer .text-action {
+  margin-right: auto;
+}
+
+@media (max-width: 600px) {
+  .snapshot-body {
+    padding: 14px;
+  }
+
+  .snapshot-source {
+    align-items: stretch;
+  }
+
+  .snapshot-source .button,
+  .snapshot-source .text-action {
+    flex: 1 1 auto;
+  }
+
+  #snapshot-file-name {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .snapshot-footer {
+    flex-wrap: wrap;
+    padding: 12px 14px;
+  }
+}
+
 .shortcuts-dialog {
   width: min(520px, calc(100vw - 32px));
 }

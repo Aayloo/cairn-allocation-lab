@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-16 — Local snapshot import
+
+- Added CSV and JSON snapshot import inside the browser with no upload endpoint.
+- Added validation for the complete eight-asset universe, duplicates, unknown
+  tickers, numeric bounds and weights summing to 100%.
+- Added an editable preview that compares the snapshot with the current draft
+  before the user explicitly applies it.
+- Added file selection, pasted text, a policy CSV example and command-palette
+  access.
+- Reviewed Portfolio Performance’s explicit column-mapping and import-error
+  pattern without copying source or visual assets.
+
 ## 2026-12-15 — Guided walkthrough
 
 - Added a five-step guided rail that traces one allocation decision across

@@ -130,3 +130,28 @@ visual assets were reused. Cairn implements its own public-data checks.
 The repository is Apache-2.0 licensed. This review used only the public README
 and release notes; no source code, data or visual assets were copied. Any later
 code reuse would require preserving the upstream license and attribution terms.
+
+## 2026-12-16
+
+| Source | Observed pattern | Decision | Cairn application |
+| --- | --- | --- | --- |
+| `portfolio-performance/portfolio` | Release `0.91.0`, published 2026-12-06 under EPL-1.0, includes clearer multi-file import errors and a CSV column-mapping dialog that keeps the selected mapping field visible instead of applying ambiguous input silently | Adapt | Add a browser-local snapshot importer that parses CSV or JSON text, explains row and total errors, previews every recognized asset against the current draft and requires explicit validation before replacing the allocation draft |
+
+### Accepted local change
+
+- Added a local file picker and editable text surface for CSV, JSON
+  ticker/weight arrays and JSON weights maps.
+- Added validation for the eight-asset universe, duplicate or unknown tickers,
+  numeric bounds and the 100% total.
+- Added a preview of snapshot weight, current draft weight and percentage-point
+  change before applying.
+- Kept reading and parsing inside the browser tab; no upload endpoint or network
+  request is involved.
+- Added launcher and command-palette entry points, plus policy-example fill for
+  discovering the accepted CSV shape.
+
+### Reuse boundary
+
+The source project is EPL-1.0 licensed. This review used only the public README
+and release notes; no source code, data or visual assets were copied. Cairn
+implements its own import parser, validation rules and preview interface.

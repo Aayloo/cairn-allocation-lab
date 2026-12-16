@@ -236,4 +236,27 @@ def test_guided_walkthrough_exposes_a_traceable_decision_path():
     assert "Verify readiness before reuse" in script
     assert "FinRobot Desktop v0.1.0" in radar
     assert "| Complete | Guided demo and empty states |" in optimization
-    assert "| Next | Portfolio snapshot import |" in optimization
+    assert "| Complete | Portfolio snapshot import |" in optimization
+
+
+def test_local_snapshot_import_validates_csv_and_json_without_upload():
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    script = (ROOT / "assets" / "js" / "cairn.js").read_text(encoding="utf-8")
+    radar = (ROOT / "docs" / "OPEN_SOURCE_RADAR.md").read_text(encoding="utf-8")
+    optimization = (ROOT / "docs" / "OPTIMIZATION_ROADMAP.md").read_text(encoding="utf-8")
+    assert 'id="open-snapshot-import"' in html
+    assert 'id="snapshot-dialog"' in html
+    assert 'id="snapshot-file"' in html
+    assert 'id="snapshot-input"' in html
+    assert 'id="snapshot-preview"' in html
+    assert 'id="snapshot-apply"' in html
+    assert "Local only." in html
+    assert "Nothing is uploaded or sent to a server." in html
+    assert "function parseSnapshotText" in script
+    assert "function validateSnapshotText" in script
+    assert "await file.text()" in script
+    assert "Local snapshot applied to the allocation draft." in script
+    assert "portfolio-performance/portfolio" in radar
+    assert "0.91.0" in radar
+    assert "| Complete | Portfolio snapshot import |" in optimization
+    assert "| Next | Saved model portfolios |" in optimization

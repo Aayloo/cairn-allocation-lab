@@ -187,6 +187,28 @@ try {
         })()`,
       });
       if (!menu.result.value.open || !menu.result.value.closed) throw new Error("mobile navigation failed");
+      const mobileSnapshot = await cdp.send("Runtime.evaluate", {
+        returnByValue: true,
+        awaitPromise: true,
+        expression: `(async () => {
+          document.querySelector('.mobile-nav [data-view-target="allocation"]').click();
+          await new Promise((resolve) => setTimeout(resolve, 60));
+          document.querySelector("#open-snapshot-import").click();
+          await new Promise((resolve) => setTimeout(resolve, 60));
+          const dialog = document.querySelector("#snapshot-dialog");
+          const rect = dialog.getBoundingClientRect();
+          const result = {
+            open: dialog.open,
+            fitsWidth: rect.left >= 0 && rect.right <= window.innerWidth + 1,
+            fitsHeight: rect.top >= 0 && rect.bottom <= window.innerHeight + 1,
+          };
+          document.querySelector("#snapshot-close").click();
+          return result;
+        })()`,
+      });
+      if (!mobileSnapshot.result.value.open || !mobileSnapshot.result.value.fitsWidth || !mobileSnapshot.result.value.fitsHeight) {
+        throw new Error(`mobile snapshot dialog failed: ${JSON.stringify(mobileSnapshot.result.value)}`);
+      }
     }
 
     if (viewport.name === "desktop") {
@@ -220,6 +242,36 @@ try {
           document.querySelector("#use-policy-allocation").click();
           await new Promise((resolve) => setTimeout(resolve, 60));
           const restoredStatus = document.querySelector("#allocation-constraint-status").textContent.trim();
+          document.querySelector("#open-snapshot-import").click();
+          await new Promise((resolve) => setTimeout(resolve, 70));
+          const snapshotOpened = document.querySelector("#snapshot-dialog").open;
+          const snapshotPrivacy = document.querySelector(".snapshot-privacy").textContent.trim();
+          document.querySelector("#snapshot-template").click();
+          await new Promise((resolve) => setTimeout(resolve, 30));
+          const csvSnapshotStatus = document.querySelector("#snapshot-status").textContent.trim();
+          const csvSnapshotRows = document.querySelectorAll("#snapshot-preview tbody tr").length;
+          const csvSnapshotApplyEnabled = !document.querySelector("#snapshot-apply").disabled;
+          const snapshotInput = document.querySelector("#snapshot-input");
+          snapshotInput.value = "ticker,weight_percent\\nSPY,120\\nSPY,-20";
+          snapshotInput.dispatchEvent(new Event("input", { bubbles: true }));
+          document.querySelector("#snapshot-validate").click();
+          await new Promise((resolve) => setTimeout(resolve, 30));
+          const invalidSnapshotStatus = document.querySelector("#snapshot-status").textContent.trim();
+          const invalidSnapshotIssues = document.querySelectorAll("#snapshot-issues li").length;
+          const invalidSnapshotApplyDisabled = document.querySelector("#snapshot-apply").disabled;
+          snapshotInput.value = JSON.stringify({ weights: window.PORTFOLIO_RESULTS.policy_weights });
+          snapshotInput.dispatchEvent(new Event("input", { bubbles: true }));
+          document.querySelector("#snapshot-validate").click();
+          await new Promise((resolve) => setTimeout(resolve, 30));
+          const jsonSnapshotStatus = document.querySelector("#snapshot-status").textContent.trim();
+          const jsonSnapshotRows = document.querySelectorAll("#snapshot-preview tbody tr").length;
+          const jsonSnapshotApplyEnabled = !document.querySelector("#snapshot-apply").disabled;
+          document.querySelector("#snapshot-apply").click();
+          await new Promise((resolve) => setTimeout(resolve, 70));
+          const snapshotClosed = !document.querySelector("#snapshot-dialog").open;
+          const snapshotSpy = document.querySelector('[data-allocation-ticker="SPY"][data-allocation-control-type="number"]').value;
+          const snapshotAppliedStatus = document.querySelector("#allocation-constraint-status").textContent.trim();
+          const snapshotToast = document.querySelector("#toast").textContent.trim();
           document.querySelector('.sidebar [data-view-target="risk"]').click();
           await new Promise((resolve) => setTimeout(resolve, 60));
           const riskRows = document.querySelectorAll(".risk-decomposition-row").length;
@@ -356,6 +408,21 @@ try {
             invalidStatus,
             headlineInvalid,
             restoredStatus,
+            snapshotOpened,
+            snapshotPrivacy,
+            csvSnapshotStatus,
+            csvSnapshotRows,
+            csvSnapshotApplyEnabled,
+            invalidSnapshotStatus,
+            invalidSnapshotIssues,
+            invalidSnapshotApplyDisabled,
+            jsonSnapshotStatus,
+            jsonSnapshotRows,
+            jsonSnapshotApplyEnabled,
+            snapshotClosed,
+            snapshotSpy,
+            snapshotAppliedStatus,
+            snapshotToast,
             riskRows,
             effectiveRiskAssets,
             stressCards,
@@ -417,6 +484,21 @@ try {
         !value.invalidStatus.includes("issue") ||
         value.headlineInvalid !== "true" ||
         value.restoredStatus !== "Pass" ||
+        !value.snapshotOpened ||
+        !value.snapshotPrivacy.includes("Nothing is uploaded or sent to a server.") ||
+        value.csvSnapshotStatus !== "Valid snapshot" ||
+        value.csvSnapshotRows !== 8 ||
+        !value.csvSnapshotApplyEnabled ||
+        value.invalidSnapshotStatus !== "Needs correction" ||
+        value.invalidSnapshotIssues < 3 ||
+        !value.invalidSnapshotApplyDisabled ||
+        value.jsonSnapshotStatus !== "Valid snapshot" ||
+        value.jsonSnapshotRows !== 8 ||
+        !value.jsonSnapshotApplyEnabled ||
+        !value.snapshotClosed ||
+        value.snapshotSpy !== "20.0" ||
+        value.snapshotAppliedStatus !== "Pass" ||
+        value.snapshotToast !== "Local snapshot applied to the allocation draft." ||
         value.riskRows !== 8 ||
         value.effectiveRiskAssets === "—" ||
         value.stressCards !== 5 ||

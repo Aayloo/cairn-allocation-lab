@@ -103,6 +103,7 @@
     { title: "Explain performance", detail: "Return contribution and calendar years", icon: "attribution", target: "attribution", shortcut: "G P" },
     { title: "Read research thesis", detail: "Decision record, falsification conditions and roadmap", icon: "research", target: "research", shortcut: "G S" },
     { title: "Audit the evidence", detail: "Data lineage, tests and downloads", icon: "evidence", target: "evidence", shortcut: "G E" },
+    { title: "Import local snapshot", detail: "Validate a local CSV or JSON allocation without uploading it", icon: "download", action: "snapshot", shortcut: "LOCAL" },
     { title: "Start guided walkthrough", detail: "Trace one allocation decision from scope to evidence", icon: "arrow", action: "tour", shortcut: "GUIDE" },
     { title: "Keyboard shortcuts", detail: "Open the Cairn command reference", icon: "keyboard", action: "shortcuts", shortcut: "?" },
     { title: "Reset local workspace state", detail: "Clear saved range, scenario, filters and allocation draft", icon: "close", action: "reset-state", shortcut: "LOCAL" },
@@ -449,6 +450,274 @@
       setAllocationDraft(Object.fromEntries(
         Object.keys(source).map((ticker) => [ticker, source[ticker] / sourceTotal])
       ));
+    });
+  }
+
+  let snapshotValidation = null;
+
+  function splitSnapshotLine(line) {
+    return line.split(",").map((cell) => cell.trim().replace(/^"|"$/g, ""));
+  }
+
+  function parseSnapshotText(text) {
+    const trimmed = text.trim();
+    if (!trimmed) throw new Error("Provide a CSV or JSON allocation snapshot first.");
+    if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+      let payload;
+      try {
+        payload = JSON.parse(trimmed);
+      } catch {
+        throw new Error("The JSON could not be parsed. Check brackets, commas and quotes.");
+      }
+      if (Array.isArray(payload)) {
+        return payload.map((item) => {
+          const hasPercent = item && Object.prototype.hasOwnProperty.call(item, "weight_percent");
+          const hasDecimal = item && Object.prototype.hasOwnProperty.call(item, "weight");
+          return {
+            ticker: item?.ticker ?? "",
+            value: hasPercent ? item.weight_percent : hasDecimal ? item.weight : null,
+            unit: hasPercent ? "percent" : "decimal",
+          };
+        });
+      }
+      if (payload && payload.weights && typeof payload.weights === "object" && !Array.isArray(payload.weights)) {
+        return Object.entries(payload.weights).map(([ticker, value]) => ({
+          ticker,
+          value,
+          unit: "decimal",
+        }));
+      }
+      throw new Error("JSON must be an array of ticker/weight rows or an object with a weights map.");
+    }
+    const lines = trimmed.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+    if (lines.length < 2) throw new Error("CSV needs a header and at least one allocation row.");
+    const headers = splitSnapshotLine(lines[0].replace(/^\uFEFF/, "").toLowerCase());
+    const tickerIndex = headers.indexOf("ticker");
+    const percentIndex = headers.indexOf("weight_percent");
+    const weightIndex = headers.indexOf("weight");
+    if (tickerIndex < 0 || (percentIndex < 0 && weightIndex < 0)) {
+      throw new Error("CSV needs ticker and weight columns, or ticker and weight_percent columns.");
+    }
+    const valueIndex = percentIndex >= 0 ? percentIndex : weightIndex;
+    const unit = percentIndex >= 0 ? "percent" : "decimal";
+    return lines.slice(1).map((line) => {
+      const cells = splitSnapshotLine(line);
+      const raw = cells[valueIndex];
+      return {
+        ticker: cells[tickerIndex] || "",
+        value: raw === undefined || raw === "" ? null : raw.replace(/%$/, ""),
+        unit,
+      };
+    });
+  }
+
+  function validateSnapshotText(text) {
+    let entries;
+    try {
+      entries = parseSnapshotText(text);
+    } catch (error) {
+      return { valid: false, weights: null, rows: [], issues: [error.message] };
+    }
+    const tickers = Object.keys(results.policy_weights || {});
+    const weights = {};
+    const preview = new Map();
+    const issues = [];
+    entries.forEach((entry, index) => {
+      const position = `Row ${index + 1}`;
+      const ticker = String(entry.ticker || "").trim().toUpperCase();
+      if (!ticker) {
+        issues.push(`${position}: ticker is required.`);
+        return;
+      }
+      if (!tickers.includes(ticker)) {
+        issues.push(`${position}: ${ticker} is not in the Cairn research universe.`);
+        return;
+      }
+      if (Object.prototype.hasOwnProperty.call(weights, ticker)) {
+        issues.push(`${position}: ${ticker} appears more than once.`);
+        return;
+      }
+      const numeric = entry.value === null || entry.value === "" ? Number.NaN : Number(entry.value);
+      if (!Number.isFinite(numeric)) {
+        issues.push(`${position}: ${ticker} needs a numeric weight.`);
+        return;
+      }
+      const weight = entry.unit === "percent" ? numeric / 100 : numeric;
+      weights[ticker] = weight;
+      preview.set(ticker, weight);
+      if (weight < 0 || weight > 1) {
+        issues.push(`${position}: ${ticker} must be between 0% and 100%.`);
+      }
+    });
+    const missing = tickers.filter((ticker) => !Object.prototype.hasOwnProperty.call(weights, ticker));
+    if (missing.length) issues.push(`Missing assets: ${missing.join(", ")}.`);
+    const sum = Object.values(weights).reduce((total, value) => total + value, 0);
+    if (entries.length && Math.abs(sum - 1) > 0.0005) {
+      issues.push(`Weights sum to ${(sum * 100).toFixed(2)}%; they must sum to 100.00%.`);
+    }
+    const rows = tickers
+      .filter((ticker) => preview.has(ticker))
+      .map((ticker) => ({ ticker, weight: preview.get(ticker) }));
+    return {
+      valid: issues.length === 0,
+      weights: issues.length === 0 ? { ...weights } : null,
+      rows,
+      issues,
+    };
+  }
+
+  function setSnapshotStatus(label, tone) {
+    const status = document.querySelector("#snapshot-status");
+    if (!status) return;
+    status.textContent = label;
+    status.classList.remove("signal-chip--pending", "signal-chip--positive", "signal-chip--error");
+    status.classList.add(`signal-chip--${tone}`);
+  }
+
+  function renderSnapshotIssues(issues) {
+    const list = document.querySelector("#snapshot-issues");
+    if (!list) return;
+    list.replaceChildren();
+    issues.forEach((issue) => {
+      const item = document.createElement("li");
+      item.textContent = issue;
+      list.append(item);
+    });
+    list.hidden = issues.length === 0;
+  }
+
+  function renderSnapshotPreview(rows) {
+    const container = document.querySelector("#snapshot-preview");
+    if (!container) return;
+    container.hidden = rows.length === 0;
+    if (!rows.length) {
+      container.replaceChildren();
+      return;
+    }
+    container.innerHTML = `
+      <div class="snapshot-preview-head">
+        <span>Parsed allocation</span>
+        <strong>${rows.length} of ${Object.keys(results.policy_weights || {}).length} assets</strong>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Ticker</th><th>Snapshot</th><th>Draft now</th><th>Change</th></tr>
+        </thead>
+        <tbody>
+          ${rows.map((row) => {
+            const current = Number(draftWeights[row.ticker] || 0);
+            const change = (row.weight - current) * 100;
+            const tone = change > 0.0001 ? "is-positive" : change < -0.0001 ? "is-negative" : "";
+            return `
+              <tr>
+                <td><strong>${row.ticker}</strong><small>${results.ticker_labels?.[row.ticker] || ""}</small></td>
+                <td>${format(row.weight, "percent")}</td>
+                <td>${format(current, "percent")}</td>
+                <td class="${tone}">${change > 0 ? "+" : ""}${change.toFixed(2)} pp</td>
+              </tr>
+            `;
+          }).join("")}
+        </tbody>
+      </table>
+    `;
+  }
+
+  function validateSnapshot() {
+    const input = document.querySelector("#snapshot-input");
+    const apply = document.querySelector("#snapshot-apply");
+    snapshotValidation = validateSnapshotText(input?.value || "");
+    renderSnapshotIssues(snapshotValidation.issues);
+    renderSnapshotPreview(snapshotValidation.rows);
+    if (apply) apply.disabled = !snapshotValidation.valid;
+    if (snapshotValidation.valid) setSnapshotStatus("Valid snapshot", "positive");
+    else setSnapshotStatus("Needs correction", "error");
+    return snapshotValidation;
+  }
+
+  function resetSnapshotValidation() {
+    snapshotValidation = null;
+    renderSnapshotIssues([]);
+    renderSnapshotPreview([]);
+    const apply = document.querySelector("#snapshot-apply");
+    if (apply) apply.disabled = true;
+    setSnapshotStatus("Not validated", "pending");
+  }
+
+  function insertPolicySnapshotExample() {
+    const input = document.querySelector("#snapshot-input");
+    const fileName = document.querySelector("#snapshot-file-name");
+    const tickers = Object.keys(results.policy_weights || {});
+    if (!input) return;
+    input.value = [
+      "ticker,weight_percent",
+      ...tickers.map((ticker) => `${ticker},${(Number(results.policy_weights[ticker]) * 100).toFixed(2)}`),
+    ].join("\n");
+    if (fileName) fileName.textContent = "Policy example · local CSV";
+    validateSnapshot();
+  }
+
+  async function readSnapshotFile(file) {
+    const input = document.querySelector("#snapshot-input");
+    const fileName = document.querySelector("#snapshot-file-name");
+    if (!input || !file) return;
+    if (fileName) fileName.textContent = `${file.name} · ${Math.max(1, Math.ceil(file.size / 1024))} KB`;
+    try {
+      input.value = await file.text();
+      validateSnapshot();
+    } catch {
+      snapshotValidation = {
+        valid: false,
+        weights: null,
+        rows: [],
+        issues: ["The selected file could not be read in this browser."],
+      };
+      renderSnapshotIssues(snapshotValidation.issues);
+      renderSnapshotPreview([]);
+      const apply = document.querySelector("#snapshot-apply");
+      if (apply) apply.disabled = true;
+      setSnapshotStatus("File unreadable", "error");
+    }
+  }
+
+  function openSnapshotImport() {
+    const dialog = document.querySelector("#snapshot-dialog");
+    if (!dialog) return;
+    if (commandDialog?.open) closeCommandPalette();
+    if (shortcutsDialog?.open) closeShortcuts();
+    showWorkspace("allocation", { focus: false });
+    if (!dialog.open) dialog.showModal();
+    window.setTimeout(() => document.querySelector("#snapshot-input")?.focus(), 0);
+  }
+
+  function closeSnapshotImport({ restoreFocus = true } = {}) {
+    const dialog = document.querySelector("#snapshot-dialog");
+    if (dialog?.open) dialog.close();
+    if (restoreFocus) document.querySelector("#open-snapshot-import")?.focus();
+  }
+
+  function applyValidatedSnapshot() {
+    if (!snapshotValidation?.valid) return;
+    setAllocationDraft(snapshotValidation.weights);
+    closeSnapshotImport();
+    showToast("Local snapshot applied to the allocation draft.");
+  }
+
+  function initializeSnapshotImport() {
+    const dialog = document.querySelector("#snapshot-dialog");
+    const input = document.querySelector("#snapshot-input");
+    const fileInput = document.querySelector("#snapshot-file");
+    if (!dialog || !input || !fileInput) return;
+    document.querySelector("#open-snapshot-import")?.addEventListener("click", openSnapshotImport);
+    document.querySelector("#snapshot-close")?.addEventListener("click", () => closeSnapshotImport());
+    document.querySelector("#snapshot-cancel")?.addEventListener("click", () => closeSnapshotImport());
+    document.querySelector("#snapshot-validate")?.addEventListener("click", validateSnapshot);
+    document.querySelector("#snapshot-apply")?.addEventListener("click", applyValidatedSnapshot);
+    document.querySelector("#snapshot-template")?.addEventListener("click", insertPolicySnapshotExample);
+    document.querySelector("#snapshot-file-trigger")?.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", () => readSnapshotFile(fileInput.files?.[0]));
+    input.addEventListener("input", resetSnapshotValidation);
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) closeSnapshotImport();
     });
   }
 
@@ -1559,6 +1828,10 @@
 
   function executeSearchItem(item) {
     if (!item) return;
+    if (item.action === "snapshot") {
+      openSnapshotImport();
+      return;
+    }
     if (item.action === "tour") {
       startGuidedTour();
       return;
@@ -1715,6 +1988,7 @@
   renderPrimitiveResults();
   renderStaticModules();
   initializeAllocationBuilder();
+  initializeSnapshotImport();
   initializeScenarioLab();
   document.querySelector("#data-health-refresh")?.addEventListener("click", () => {
     const healthStatus = document.querySelector("#data-health-status");

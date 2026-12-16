@@ -382,7 +382,12 @@
               <h2>Targets, drift and the constraint boundary.</h2>
               <p class="lede">The policy portfolio is the primary benchmark. Current weights drift with markets and the monthly trend overlay.</p>
             </div>
-            <span class="version-chip">Policy v1 · frozen 2026-10-30</span>
+            <div class="heading-actions">
+              <span class="version-chip">Policy v1 · frozen 2026-10-30</span>
+              <button class="button button-ghost" id="open-snapshot-import" type="button">
+                Import local snapshot
+              </button>
+            </div>
           </div>
 
           <div class="allocation-hero">
@@ -1179,6 +1184,43 @@ python -m http.server 8000</code></pre>
       <div><span>Evidence</span><span><kbd>G</kbd><kbd>E</kbd></span></div>
       <div><span>Local workspace context</span><span>Restored automatically</span></div>
       <div><span>Close dialog or navigation</span><kbd>Esc</kbd></div>
+    </div>
+  </dialog>
+
+  <dialog class="command-dialog snapshot-dialog" id="snapshot-dialog" aria-labelledby="snapshot-title">
+    <div class="shortcuts-head">
+      <div>
+        <span class="panel-kicker">Local allocation snapshot</span>
+        <h2 id="snapshot-title">Validate before changing the draft</h2>
+      </div>
+      <button class="icon-button" id="snapshot-close" type="button" aria-label="Close snapshot import">
+        <svg aria-hidden="true"><use href="#icon-close"/></svg>
+      </button>
+    </div>
+    <div class="snapshot-body">
+      <div class="snapshot-privacy">
+        <svg aria-hidden="true"><use href="#icon-info"/></svg>
+        <p><strong>Local only.</strong> The file or pasted text is read in this browser tab. Nothing is uploaded or sent to a server.</p>
+      </div>
+      <div class="snapshot-source">
+        <button class="button button-ghost" id="snapshot-file-trigger" type="button">Choose CSV or JSON</button>
+        <input class="sr-only" id="snapshot-file" type="file" accept=".csv,.json,text/csv,application/json">
+        <button class="text-action" id="snapshot-template" type="button">Insert policy CSV</button>
+        <span id="snapshot-file-name">No file selected</span>
+      </div>
+      <label for="snapshot-input">Paste or edit a local allocation snapshot</label>
+      <textarea id="snapshot-input" rows="9" spellcheck="false" aria-describedby="snapshot-format-hint" placeholder="ticker,weight_percent&#10;SPY,20.00&#10;VEA,10.00…"></textarea>
+      <div class="snapshot-status-row">
+        <span class="signal-chip signal-chip--pending" id="snapshot-status" role="status">Waiting for input</span>
+        <small id="snapshot-format-hint">CSV: ticker,weight or ticker,weight_percent. JSON: a ticker/weight array or a weights object. All eight assets must sum to 100%.</small>
+      </div>
+      <ul class="snapshot-issues" id="snapshot-issues" hidden></ul>
+      <div class="snapshot-preview" id="snapshot-preview" hidden></div>
+    </div>
+    <div class="snapshot-footer">
+      <button class="text-action" id="snapshot-cancel" type="button">Cancel</button>
+      <button class="button button-ghost" id="snapshot-validate" type="button">Validate snapshot</button>
+      <button class="button button-primary" id="snapshot-apply" type="button" disabled>Apply to draft</button>
     </div>
   </dialog>
 
