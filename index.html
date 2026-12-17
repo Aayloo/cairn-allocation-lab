@@ -461,6 +461,42 @@
             </div>
           </article>
 
+          <article class="panel saved-models-panel" id="saved-models-panel" aria-labelledby="saved-models-title">
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker">Local model library</span>
+                <h2 id="saved-models-title">Keep named versions of the working draft</h2>
+              </div>
+              <span class="signal-chip signal-chip--neutral" id="saved-model-count">0 models · 0 versions</span>
+            </div>
+            <p class="panel-copy panel-copy--small">
+              Saved models stay in this browser. Reusing a name adds a numbered version;
+              loading a version replaces the working draft but never changes frozen policy or history.
+            </p>
+            <div class="saved-model-save">
+              <label for="saved-model-name">Model name</label>
+              <div class="saved-model-name-row">
+                <input id="saved-model-name" type="text" maxlength="48" autocomplete="off" placeholder="e.g. Insurance core">
+                <button class="button button-primary" id="save-model-version" type="button">Save current draft</button>
+              </div>
+              <small id="saved-model-feedback" role="status">Name a draft to create the first local version.</small>
+            </div>
+            <div class="saved-model-browser">
+              <div>
+                <label for="saved-model-select">Saved model</label>
+                <select id="saved-model-select" disabled><option value="">No saved models</option></select>
+              </div>
+              <div>
+                <label for="saved-model-version">Version</label>
+                <select id="saved-model-version" disabled><option value="">—</option></select>
+              </div>
+              <button class="button button-ghost" id="load-model-version" type="button" disabled>Load version</button>
+            </div>
+            <p class="saved-model-detail" id="saved-model-detail">
+              No saved models yet. The current draft remains available in the allocation studio.
+            </p>
+          </article>
+
           <article class="panel">
             <div class="panel-head">
               <div>

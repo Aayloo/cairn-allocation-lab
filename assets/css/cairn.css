@@ -1549,6 +1549,97 @@ h1 {
   justify-content: flex-end;
 }
 
+.saved-models-panel {
+  margin-bottom: 14px;
+  background:
+    radial-gradient(circle at 92% 0, rgba(102, 215, 170, 0.07), transparent 18rem),
+    var(--surface);
+}
+
+.saved-model-save {
+  margin-top: 20px;
+}
+
+.saved-model-save > label,
+.saved-model-browser label {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--muted);
+  font-size: 0.64rem;
+  font-weight: 600;
+}
+
+.saved-model-name-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.saved-model-name-row input,
+.saved-model-browser select {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 11px;
+  color: var(--text);
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  outline: 0;
+  font-size: 0.72rem;
+}
+
+.saved-model-name-row input:focus,
+.saved-model-browser select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(102, 215, 170, 0.12);
+}
+
+.saved-model-browser select:disabled {
+  color: var(--faint);
+  opacity: 0.72;
+}
+
+#saved-model-feedback,
+.saved-model-detail {
+  display: block;
+  margin: 8px 0 0;
+  color: var(--faint);
+  font-size: 0.65rem;
+  line-height: 1.5;
+}
+
+.saved-model-browser {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr) auto;
+  gap: 10px;
+  align-items: end;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.saved-model-detail {
+  margin-top: 12px;
+  padding: 11px 12px;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.018);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+@media (max-width: 720px) {
+  .saved-model-name-row,
+  .saved-model-browser {
+    grid-template-columns: 1fr;
+  }
+
+  .saved-model-name-row .button,
+  .saved-model-browser .button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
 .allocation-controls {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

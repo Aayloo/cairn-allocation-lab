@@ -272,6 +272,65 @@ try {
           const snapshotSpy = document.querySelector('[data-allocation-ticker="SPY"][data-allocation-control-type="number"]').value;
           const snapshotAppliedStatus = document.querySelector("#allocation-constraint-status").textContent.trim();
           const snapshotToast = document.querySelector("#toast").textContent.trim();
+          const modelName = document.querySelector("#saved-model-name");
+          const modelSelect = document.querySelector("#saved-model-select");
+          const modelVersion = document.querySelector("#saved-model-version");
+          const saveModel = document.querySelector("#save-model-version");
+          const loadModel = document.querySelector("#load-model-version");
+          const setAllocationNumber = (ticker, value) => {
+            const input = document.querySelector('[data-allocation-ticker="' + ticker + '"][data-allocation-control-type="number"]');
+            input.value = String(value);
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          };
+          modelName.value = "Insurance core";
+          saveModel.click();
+          await new Promise((resolve) => setTimeout(resolve, 50));
+          const modelFirstSave = {
+            count: document.querySelector("#saved-model-count").textContent.trim(),
+            version: modelVersion.value,
+            feedback: document.querySelector("#saved-model-feedback").textContent.trim(),
+          };
+          setAllocationNumber("SPY", 25);
+          setAllocationNumber("VEA", 5);
+          await new Promise((resolve) => setTimeout(resolve, 40));
+          modelName.value = "insurance core";
+          saveModel.click();
+          await new Promise((resolve) => setTimeout(resolve, 50));
+          const modelSecondVersion = {
+            count: document.querySelector("#saved-model-count").textContent.trim(),
+            version: modelVersion.value,
+          };
+          modelName.value = "Insurance core";
+          saveModel.click();
+          await new Promise((resolve) => setTimeout(resolve, 40));
+          const duplicateFeedback = document.querySelector("#saved-model-feedback").textContent.trim();
+          modelName.value = "Growth tilt";
+          saveModel.click();
+          await new Promise((resolve) => setTimeout(resolve, 50));
+          const twoModelsCount = document.querySelector("#saved-model-count").textContent.trim();
+          const modelOptions = [...modelSelect.options].map((option) => option.textContent.trim());
+          const insuranceOption = [...modelSelect.options].find((option) => option.textContent.startsWith("Insurance core"));
+          modelSelect.value = insuranceOption.value;
+          modelSelect.dispatchEvent(new Event("change", { bubbles: true }));
+          await new Promise((resolve) => setTimeout(resolve, 40));
+          modelVersion.value = "1";
+          modelVersion.dispatchEvent(new Event("change", { bubbles: true }));
+          loadModel.click();
+          await new Promise((resolve) => setTimeout(resolve, 40));
+          const loadedV1Spy = document.querySelector('[data-allocation-ticker="SPY"][data-allocation-control-type="number"]').value;
+          modelVersion.value = "2";
+          modelVersion.dispatchEvent(new Event("change", { bubbles: true }));
+          loadModel.click();
+          await new Promise((resolve) => setTimeout(resolve, 40));
+          const loadedV2Spy = document.querySelector('[data-allocation-ticker="SPY"][data-allocation-control-type="number"]').value;
+          const growthOption = [...modelSelect.options].find((option) => option.textContent.startsWith("Growth tilt"));
+          modelSelect.value = growthOption.value;
+          modelSelect.dispatchEvent(new Event("change", { bubbles: true }));
+          await new Promise((resolve) => setTimeout(resolve, 40));
+          loadModel.click();
+          await new Promise((resolve) => setTimeout(resolve, 40));
+          const loadedGrowthSpy = document.querySelector('[data-allocation-ticker="SPY"][data-allocation-control-type="number"]').value;
+          const modelLoadFeedback = document.querySelector("#saved-model-feedback").textContent.trim();
           document.querySelector('.sidebar [data-view-target="risk"]').click();
           await new Promise((resolve) => setTimeout(resolve, 60));
           const riskRows = document.querySelectorAll(".risk-decomposition-row").length;
@@ -423,6 +482,15 @@ try {
             snapshotSpy,
             snapshotAppliedStatus,
             snapshotToast,
+            modelFirstSave,
+            modelSecondVersion,
+            duplicateFeedback,
+            twoModelsCount,
+            modelOptions,
+            loadedV1Spy,
+            loadedV2Spy,
+            loadedGrowthSpy,
+            modelLoadFeedback,
             riskRows,
             effectiveRiskAssets,
             stressCards,
@@ -499,6 +567,20 @@ try {
         value.snapshotSpy !== "20.0" ||
         value.snapshotAppliedStatus !== "Pass" ||
         value.snapshotToast !== "Local snapshot applied to the allocation draft." ||
+        value.modelFirstSave.count !== "1 model · 1 version" ||
+        value.modelFirstSave.version !== "1" ||
+        !value.modelFirstSave.feedback.includes("Saved Insurance core as version 1") ||
+        value.modelSecondVersion.count !== "1 model · 2 versions" ||
+        value.modelSecondVersion.version !== "2" ||
+        !value.duplicateFeedback.includes("already matches its latest version") ||
+        value.twoModelsCount !== "2 models · 3 versions" ||
+        value.modelOptions.length !== 2 ||
+        !value.modelOptions.some((option) => option.startsWith("Insurance core")) ||
+        !value.modelOptions.some((option) => option.startsWith("Growth tilt")) ||
+        value.loadedV1Spy !== "20.0" ||
+        value.loadedV2Spy !== "25.0" ||
+        value.loadedGrowthSpy !== "25.0" ||
+        !value.modelLoadFeedback.includes("Growth tilt v1") ||
         value.riskRows !== 8 ||
         value.effectiveRiskAssets === "—" ||
         value.stressCards !== 5 ||
@@ -573,6 +655,7 @@ try {
           scenarioImpact: document.querySelector("#scenario-impact").textContent.trim(),
           reviewPressed: document.querySelector('[data-ledger-filter="review"]').getAttribute("aria-pressed"),
           reviewEntries: document.querySelectorAll(".ledger-entry").length,
+          savedModelCount: document.querySelector("#saved-model-count").textContent.trim(),
           restoredToast: document.querySelector("#toast").textContent.trim(),
         }))()`,
       });
@@ -585,6 +668,7 @@ try {
         !restoredValue.scenarioImpact.startsWith("-") ||
         restoredValue.reviewPressed !== "true" ||
         restoredValue.reviewEntries !== 2 ||
+        restoredValue.savedModelCount !== "2 models · 3 versions" ||
         restoredValue.restoredToast !== "Workspace context restored."
       ) {
         throw new Error(`workspace continuity failed: ${JSON.stringify(restoredValue)}`);

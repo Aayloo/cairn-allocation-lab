@@ -155,3 +155,27 @@ code reuse would require preserving the upstream license and attribution terms.
 The source project is EPL-1.0 licensed. This review used only the public README
 and release notes; no source code, data or visual assets were copied. Cairn
 implements its own import parser, validation rules and preview interface.
+
+## 2026-12-17
+
+| Source | Observed pattern | Decision | Cairn application |
+| --- | --- | --- | --- |
+| `ghostfolio/ghostfolio` | Release `3.106.0`, published 2026-12-16 under AGPL-3.0, presents multi-account portfolio management and data ownership as first-class features; its public model also distinguishes named holdings and allocation weights | Adapt | Add a browser-local named model library for the working allocation draft, where a new name creates a model, reusing a name appends a numbered version and switching versions explicitly loads that allocation back into the draft |
+
+### Accepted local change
+
+- Added a model-name field, explicit save action and empty-state guidance.
+- Kept multiple named models with ordered versions, timestamps and asset-level
+  weights in browser storage.
+- Added model and version selectors with a detail line for equity, cash and
+  largest position before loading.
+- Prevented unchanged duplicates from creating a redundant version.
+- Loading a saved version changes only the local working draft; frozen policy,
+  performance history and exports remain unchanged.
+- Included saved models in the explicit local-state reset command.
+
+### Reuse boundary
+
+Ghostfolio is AGPL-3.0 licensed. This was a README and release-level review only;
+no source code, data or visual assets were copied. Cairn implements a separate
+browser-local model with no account, server or brokerage integration.

@@ -259,4 +259,25 @@ def test_local_snapshot_import_validates_csv_and_json_without_upload():
     assert "portfolio-performance/portfolio" in radar
     assert "0.91.0" in radar
     assert "| Complete | Portfolio snapshot import |" in optimization
-    assert "| Next | Saved model portfolios |" in optimization
+    assert "| Complete | Saved model portfolios |" in optimization
+
+
+def test_saved_model_portfolios_support_names_and_versions():
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    script = (ROOT / "assets" / "js" / "cairn.js").read_text(encoding="utf-8")
+    radar = (ROOT / "docs" / "OPEN_SOURCE_RADAR.md").read_text(encoding="utf-8")
+    optimization = (ROOT / "docs" / "OPTIMIZATION_ROADMAP.md").read_text(encoding="utf-8")
+    assert 'id="saved-models-panel"' in html
+    assert 'id="saved-model-name"' in html
+    assert 'id="save-model-version"' in html
+    assert 'id="saved-model-select"' in html
+    assert 'id="saved-model-version"' in html
+    assert 'id="load-model-version"' in html
+    assert "cairn-saved-portfolios-v1" in script
+    assert "function saveCurrentModelVersion" in script
+    assert "function renderSavedPortfolioModels" in script
+    assert "already matches its latest version." in script
+    assert "ghostfolio/ghostfolio" in radar
+    assert "3.106.0" in radar
+    assert "| Complete | Saved model portfolios |" in optimization
+    assert "| Next | Rebalance ticket |" in optimization

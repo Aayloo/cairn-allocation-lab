@@ -53,11 +53,13 @@
   const chartRangeStorageKey = "cairn-chart-range-v1";
   const scenarioStorageKey = "cairn-scenario-v1";
   const ledgerFilterStorageKey = "cairn-ledger-filter-v1";
+  const savedPortfolioStorageKey = "cairn-saved-portfolios-v1";
   const workspaceStateKeys = [
     allocationStorageKey,
     chartRangeStorageKey,
     scenarioStorageKey,
     ledgerFilterStorageKey,
+    savedPortfolioStorageKey,
   ];
 
   function readWorkspaceState(key) {
@@ -106,7 +108,7 @@
     { title: "Import local snapshot", detail: "Validate a local CSV or JSON allocation without uploading it", icon: "download", action: "snapshot", shortcut: "LOCAL" },
     { title: "Start guided walkthrough", detail: "Trace one allocation decision from scope to evidence", icon: "arrow", action: "tour", shortcut: "GUIDE" },
     { title: "Keyboard shortcuts", detail: "Open the Cairn command reference", icon: "keyboard", action: "shortcuts", shortcut: "?" },
-    { title: "Reset local workspace state", detail: "Clear saved range, scenario, filters and allocation draft", icon: "close", action: "reset-state", shortcut: "LOCAL" },
+    { title: "Reset local workspace state", detail: "Clear saved range, scenario, filters, allocation draft and model versions", icon: "close", action: "reset-state", shortcut: "LOCAL" },
   ];
 
   function readPath(object, path) {
@@ -719,6 +721,218 @@
     dialog.addEventListener("click", (event) => {
       if (event.target === dialog) closeSnapshotImport();
     });
+  }
+
+  let savedPortfolioModels = [];
+
+  function normalizeModelName(value) {
+    return String(value || "").trim().replace(/\s+/g, " ").slice(0, 48);
+  }
+
+  function modelWeights(candidate) {
+    const tickers = Object.keys(results.policy_weights || {});
+    if (!candidate || Object.keys(candidate).length !== tickers.length) return null;
+    const weights = {};
+    for (const ticker of tickers) {
+      const value = Number(candidate[ticker]);
+      if (!Number.isFinite(value) || value < 0 || value > 1) return null;
+      weights[ticker] = value;
+    }
+    const total = Object.values(weights).reduce((sum, value) => sum + value, 0);
+    return Math.abs(total - 1) <= 0.001 ? weights : null;
+  }
+
+  function loadSavedPortfolioModels() {
+    try {
+      const stored = JSON.parse(readWorkspaceState(savedPortfolioStorageKey) || "[]");
+      if (!Array.isArray(stored)) return [];
+      return stored.flatMap((record, index) => {
+        const name = normalizeModelName(record?.name);
+        if (!name) return [];
+        const versions = (Array.isArray(record.versions) ? record.versions : [])
+          .map((version, versionIndex) => {
+            const weights = modelWeights(version?.weights);
+            if (!weights) return null;
+            return {
+              version: Number.isInteger(Number(version.version)) ? Number(version.version) : versionIndex + 1,
+              weights,
+              savedAt: typeof version.savedAt === "string" ? version.savedAt : "",
+            };
+          })
+          .filter(Boolean)
+          .sort((a, b) => a.version - b.version);
+        if (!versions.length) return [];
+        return [{
+          id: String(record.id || `saved-model-${index + 1}`),
+          name,
+          versions,
+        }];
+      });
+    } catch {
+      return [];
+    }
+  }
+
+  function persistSavedPortfolioModels() {
+    writeWorkspaceState(savedPortfolioStorageKey, JSON.stringify(savedPortfolioModels));
+  }
+
+  function modelSavedDate(value) {
+    const date = new Date(value);
+    if (!Number.isFinite(date.getTime())) return "undated";
+    return `${date.toISOString().slice(0, 16).replace("T", " ")} UTC`;
+  }
+
+  function modelVersionDetail(record, version) {
+    const groups = groupWeights(version.weights);
+    const largest = Object.entries(version.weights)
+      .sort((a, b) => b[1] - a[1])[0];
+    const equity = groups.find((group) => group.key === "equity")?.value || 0;
+    const cash = groups.find((group) => group.key === "cash")?.value || 0;
+    return `${record.name} v${version.version} · saved ${modelSavedDate(version.savedAt)} · equity ${format(equity, "percent")} · cash ${format(cash, "percent")} · largest ${largest?.[0] || "—"} ${format(largest?.[1], "percent")}`;
+  }
+
+  function updateSavedModelDetail() {
+    const modelSelect = document.querySelector("#saved-model-select");
+    const versionSelect = document.querySelector("#saved-model-version");
+    const detail = document.querySelector("#saved-model-detail");
+    const load = document.querySelector("#load-model-version");
+    if (!modelSelect || !versionSelect || !detail || !load) return;
+    const record = savedPortfolioModels.find((item) => item.id === modelSelect.value);
+    const version = record?.versions.find((item) => String(item.version) === versionSelect.value);
+    if (!record || !version) {
+      load.disabled = true;
+      return;
+    }
+    load.disabled = false;
+    detail.textContent = modelVersionDetail(record, version);
+  }
+
+  function renderSavedPortfolioModels({ selectedModelId = "", selectedVersion = "" } = {}) {
+    const modelSelect = document.querySelector("#saved-model-select");
+    const versionSelect = document.querySelector("#saved-model-version");
+    const load = document.querySelector("#load-model-version");
+    const count = document.querySelector("#saved-model-count");
+    const detail = document.querySelector("#saved-model-detail");
+    if (!modelSelect || !versionSelect || !load || !count || !detail) return;
+
+    const totalVersions = savedPortfolioModels.reduce((sum, record) => sum + record.versions.length, 0);
+    count.textContent = `${savedPortfolioModels.length} model${savedPortfolioModels.length === 1 ? "" : "s"} · ${totalVersions} version${totalVersions === 1 ? "" : "s"}`;
+    modelSelect.replaceChildren();
+    versionSelect.replaceChildren();
+
+    if (!savedPortfolioModels.length) {
+      const empty = document.createElement("option");
+      empty.value = "";
+      empty.textContent = "No saved models";
+      modelSelect.append(empty);
+      modelSelect.disabled = true;
+      versionSelect.disabled = true;
+      load.disabled = true;
+      detail.textContent = "No saved models yet. The current draft remains available in the allocation studio.";
+      return;
+    }
+
+    savedPortfolioModels.forEach((record) => {
+      const option = document.createElement("option");
+      option.value = record.id;
+      option.textContent = `${record.name} (${record.versions.length})`;
+      modelSelect.append(option);
+    });
+    const requestedModel = savedPortfolioModels.find((record) => record.id === selectedModelId);
+    const chosenModel = requestedModel
+      || savedPortfolioModels.find((record) => record.id === modelSelect.value)
+      || savedPortfolioModels[0];
+    modelSelect.value = chosenModel.id;
+    modelSelect.disabled = false;
+    versionSelect.disabled = false;
+
+    [...chosenModel.versions].reverse().forEach((version) => {
+      const option = document.createElement("option");
+      option.value = String(version.version);
+      option.textContent = `v${version.version} · ${modelSavedDate(version.savedAt)}`;
+      versionSelect.append(option);
+    });
+    const requestedVersion = chosenModel.versions.find((version) => String(version.version) === String(selectedVersion));
+    versionSelect.value = String((requestedVersion || chosenModel.versions.at(-1)).version);
+    updateSavedModelDetail();
+  }
+
+  function sameModelWeights(left, right) {
+    const tickers = Object.keys(results.policy_weights || {});
+    return tickers.every((ticker) => Math.abs(Number(left[ticker]) - Number(right[ticker])) < 1e-8);
+  }
+
+  function saveCurrentModelVersion() {
+    const nameInput = document.querySelector("#saved-model-name");
+    const feedback = document.querySelector("#saved-model-feedback");
+    const name = normalizeModelName(nameInput?.value || "");
+    if (!name) {
+      if (feedback) feedback.textContent = "Enter a model name before saving.";
+      nameInput?.focus();
+      return;
+    }
+    const weights = modelWeights(draftWeights);
+    if (!weights) {
+      if (feedback) feedback.textContent = "The draft must be fully invested and long-only before it can be saved as a model.";
+      return;
+    }
+    let record = savedPortfolioModels.find((item) => item.name.toLowerCase() === name.toLowerCase());
+    if (record && sameModelWeights(record.versions.at(-1).weights, weights)) {
+      if (feedback) feedback.textContent = `${record.name} already matches its latest version.`;
+      renderSavedPortfolioModels({ selectedModelId: record.id, selectedVersion: record.versions.at(-1).version });
+      return;
+    }
+    const nextVersion = record ? record.versions.at(-1).version + 1 : 1;
+    const version = {
+      version: nextVersion,
+      weights,
+      savedAt: new Date().toISOString(),
+    };
+    if (record) {
+      record.versions.push(version);
+    } else {
+      const id = window.crypto?.randomUUID?.()
+        || `model-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+      record = { id, name, versions: [version] };
+      savedPortfolioModels.push(record);
+    }
+    persistSavedPortfolioModels();
+    if (nameInput) nameInput.value = "";
+    if (feedback) feedback.textContent = `Saved ${record.name} as version ${nextVersion}.`;
+    renderSavedPortfolioModels({ selectedModelId: record.id, selectedVersion: nextVersion });
+    showToast(`${record.name} v${nextVersion} saved locally.`);
+  }
+
+  function loadSelectedModelVersion() {
+    const modelSelect = document.querySelector("#saved-model-select");
+    const versionSelect = document.querySelector("#saved-model-version");
+    const feedback = document.querySelector("#saved-model-feedback");
+    const record = savedPortfolioModels.find((item) => item.id === modelSelect?.value);
+    const version = record?.versions.find((item) => String(item.version) === versionSelect?.value);
+    if (!record || !version) return;
+    setAllocationDraft(version.weights);
+    if (feedback) feedback.textContent = `Loaded ${record.name} v${version.version} into the working draft.`;
+    showToast(`${record.name} v${version.version} loaded into the draft.`);
+  }
+
+  function initializeSavedPortfolioModels() {
+    const panel = document.querySelector("#saved-models-panel");
+    if (!panel) return;
+    savedPortfolioModels = loadSavedPortfolioModels();
+    const nameInput = document.querySelector("#saved-model-name");
+    const modelSelect = document.querySelector("#saved-model-select");
+    const versionSelect = document.querySelector("#saved-model-version");
+    document.querySelector("#save-model-version")?.addEventListener("click", saveCurrentModelVersion);
+    nameInput?.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      saveCurrentModelVersion();
+    });
+    modelSelect?.addEventListener("change", () => renderSavedPortfolioModels({ selectedModelId: modelSelect.value }));
+    versionSelect?.addEventListener("change", updateSavedModelDetail);
+    document.querySelector("#load-model-version")?.addEventListener("click", loadSelectedModelVersion);
+    renderSavedPortfolioModels();
   }
 
   function renderRiskBars() {
@@ -1989,6 +2203,7 @@
   renderStaticModules();
   initializeAllocationBuilder();
   initializeSnapshotImport();
+  initializeSavedPortfolioModels();
   initializeScenarioLab();
   document.querySelector("#data-health-refresh")?.addEventListener("click", () => {
     const healthStatus = document.querySelector("#data-health-status");

@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-17 — Saved model portfolios
+
+- Added a local library for multiple named allocation models.
+- Reusing a model name appends a numbered version with its timestamp and full
+  eight-asset weights; an unchanged draft is not saved as a duplicate version.
+- Added model and version selectors with equity, cash and largest-position
+  details before explicitly loading a version into the working draft.
+- Kept saved models in browser storage and included them in the explicit
+  workspace-reset command.
+- Reviewed Ghostfolio’s named multi-portfolio data-ownership pattern without
+  copying AGPL source or visual assets.
+
 ## 2026-12-16 — Local snapshot import
 
 - Added CSV and JSON snapshot import inside the browser with no upload endpoint.

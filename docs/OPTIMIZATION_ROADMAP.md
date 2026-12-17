@@ -22,8 +22,8 @@ and product reliability rather than adding more top-level pages.
 | Complete | Data-health monitor | Show freshness, missing fields, vendor status and last successful build |
 | Complete | Guided demo and empty states | Explain the portfolio case without hiding failure or missing-data states |
 | Complete | Portfolio snapshot import | Validate local CSV/JSON holdings without uploading private data |
-| Next | Saved model portfolios | Keep policy, current and challenger portfolios with versioned names |
-| Planned | Rebalance ticket | Turn a valid draft into an inspectable trade instruction sheet |
+| Complete | Saved model portfolios | Keep policy, current and challenger portfolios with versioned names |
+| Next | Rebalance ticket | Turn a valid draft into an inspectable trade instruction sheet |
 | Planned | Insurance constraint layer | Add duration gaps, liquidity floors and capital-style constraints |
 | Planned | Fixed-income and FX analytics | Expose curve, duration, credit-spread and currency sensitivities |
 | Planned | Manager research screening | Compare public fund proxies on process, risk, drawdown and consistency |
