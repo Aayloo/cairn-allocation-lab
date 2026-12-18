@@ -97,6 +97,7 @@
     tolerance: 0.001,
   };
   let draftWeights = {};
+  let latestRebalanceTicket = null;
 
   const commands = [
     { title: "Open command center", detail: "Portfolio overview and latest decision", icon: "command", target: "command", shortcut: "G D" },
@@ -105,6 +106,7 @@
     { title: "Explain performance", detail: "Return contribution and calendar years", icon: "attribution", target: "attribution", shortcut: "G P" },
     { title: "Read research thesis", detail: "Decision record, falsification conditions and roadmap", icon: "research", target: "research", shortcut: "G S" },
     { title: "Audit the evidence", detail: "Data lineage, tests and downloads", icon: "evidence", target: "evidence", shortcut: "G E" },
+    { title: "Open rebalance ticket", detail: "Inspect weight changes, turnover and estimated cost", icon: "attribution", action: { type: "element", target: "allocation", selector: "#rebalance-ticket-panel" }, shortcut: "TICKET" },
     { title: "Import local snapshot", detail: "Validate a local CSV or JSON allocation without uploading it", icon: "download", action: "snapshot", shortcut: "LOCAL" },
     { title: "Start guided walkthrough", detail: "Trace one allocation decision from scope to evidence", icon: "arrow", action: "tour", shortcut: "GUIDE" },
     { title: "Keyboard shortcuts", detail: "Open the Cairn command reference", icon: "keyboard", action: "shortcuts", shortcut: "?" },
@@ -414,6 +416,7 @@
       status.classList.remove("signal-chip--pending", "signal-chip--positive", "signal-chip--error");
       status.classList.add(failures ? "signal-chip--error" : "signal-chip--positive");
     }
+    renderRebalanceTicket({ constraints, failures, total, turnover, cost });
     saveAllocationDraft();
   }
 
@@ -933,6 +936,155 @@
     versionSelect?.addEventListener("change", updateSavedModelDetail);
     document.querySelector("#load-model-version")?.addEventListener("click", loadSelectedModelVersion);
     renderSavedPortfolioModels();
+  }
+
+  function buildRebalanceTicket({ constraints, failures, total, turnover, cost }) {
+    const current = results.latest_weights || {};
+    const rows = Object.keys(results.policy_weights || {}).map((ticker) => {
+      const source = Number(current[ticker] || 0);
+      const target = Number(draftWeights[ticker] || 0);
+      const delta = target - source;
+      return {
+        ticker,
+        label: results.ticker_labels?.[ticker] || ticker,
+        current: source,
+        target,
+        delta,
+        instruction: delta > 1e-9 ? "Increase" : delta < -1e-9 ? "Reduce" : "Hold",
+      };
+    });
+    const valid = failures === 0 && Math.abs(total - 1) <= allocationLimits.tolerance;
+    return {
+      valid,
+      issues: constraints.filter((constraint) => !constraint.pass).map((constraint) => constraint.label),
+      rows,
+      turnover,
+      cost,
+      total,
+      asOf: results.as_of || "—",
+      dataThrough: results.market_data_through || "—",
+      policyVersion: results.version || "—",
+      costBps: Number(results.cost_bps || 0),
+    };
+  }
+
+  function signedPoints(value) {
+    const points = value * 100;
+    return `${points > 0 ? "+" : ""}${points.toFixed(2)} pp`;
+  }
+
+  function renderRebalanceTicket({ constraints, failures, total, turnover, cost }) {
+    const ticket = buildRebalanceTicket({ constraints, failures, total, turnover, cost });
+    latestRebalanceTicket = ticket;
+    setText("#ticket-reference", `${ticket.dataThrough} · ${ticket.policyVersion}`);
+    setText("#ticket-turnover", format(turnover, "percent"));
+    setText("#ticket-cost", format(cost, "bps"));
+
+    const status = document.querySelector("#rebalance-ticket-status");
+    if (status) {
+      status.textContent = ticket.valid ? "Ready" : `${failures} issue${failures === 1 ? "" : "s"}`;
+      status.classList.remove("signal-chip--pending", "signal-chip--positive", "signal-chip--error");
+      status.classList.add(ticket.valid ? "signal-chip--positive" : "signal-chip--error");
+    }
+    const message = document.querySelector("#rebalance-ticket-message");
+    if (message) {
+      message.textContent = ticket.valid
+        ? "Ready to inspect. This paper sheet reconciles the latest proxy weights to the fully invested working draft."
+        : `Resolve the allocation constraints before copying or downloading: ${ticket.issues.join("; ")}`;
+    }
+    const table = document.querySelector("#rebalance-ticket-rows");
+    if (table) {
+      table.innerHTML = ticket.rows.map((row) => {
+        const tone = row.delta > 1e-9 ? "is-positive" : row.delta < -1e-9 ? "is-negative" : "";
+        return `
+          <tr>
+            <td><strong>${row.ticker}</strong><small>${row.label}</small></td>
+            <td>${format(row.current, "percent")}</td>
+            <td>${format(row.target, "percent")}</td>
+            <td class="${tone}">${signedPoints(row.delta)}</td>
+            <td><span class="ticket-instruction">${row.instruction}</span></td>
+          </tr>
+        `;
+      }).join("");
+    }
+    const copy = document.querySelector("#copy-rebalance-ticket");
+    const download = document.querySelector("#download-rebalance-ticket");
+    if (copy) copy.disabled = !ticket.valid;
+    if (download) download.disabled = !ticket.valid;
+  }
+
+  function rebalanceTicketMarkdown() {
+    if (!latestRebalanceTicket?.valid) return "";
+    const ticket = latestRebalanceTicket;
+    return [
+      "# Cairn rebalance instruction sheet",
+      "",
+      "Paper portfolio only. No broker connection, order placement or real money.",
+      `Source portfolio: Current public paper portfolio`,
+      `Reference data: ${ticket.dataThrough} (${ticket.policyVersion})`,
+      `Result as of: ${ticket.asOf}`,
+      `Target total: ${format(ticket.total, "percent")}`,
+      `One-way turnover: ${format(ticket.turnover, "percent")}`,
+      `Estimated cost: ${format(ticket.cost, "bps")} at ${ticket.costBps.toFixed(1)} bps per unit`,
+      "",
+      "| Ticker | Asset | Current | Target | Change | Instruction |",
+      "| --- | --- | ---: | ---: | ---: | --- |",
+      ...ticket.rows.map((row) =>
+        `| ${row.ticker} | ${row.label} | ${format(row.current, "percent")} | ${format(row.target, "percent")} | ${signedPoints(row.delta)} | ${row.instruction} |`
+      ),
+      "",
+      "Limitations: weight instructions only. Tax, spreads, lot sizes, liquidity and financing are excluded.",
+    ].join("\n");
+  }
+
+  function rebalanceTicketCsv() {
+    if (!latestRebalanceTicket?.valid) return "";
+    const quote = (value) => `"${String(value).replaceAll('"', '""')}"`;
+    return [
+      "ticker,asset,current_weight,target_weight,change_pp,instruction",
+      ...latestRebalanceTicket.rows.map((row) => [
+        row.ticker,
+        quote(row.label),
+        row.current.toFixed(6),
+        row.target.toFixed(6),
+        (row.delta * 100).toFixed(4),
+        row.instruction,
+      ].join(",")),
+    ].join("\n");
+  }
+
+  async function copyRebalanceTicket() {
+    const text = rebalanceTicketMarkdown();
+    if (!text) return;
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      copied = true;
+    } catch {
+      copied = false;
+    }
+    showToast(copied
+      ? "Rebalance ticket copied as Markdown."
+      : "Copy failed. Download the CSV instead.");
+  }
+
+  function downloadRebalanceTicket() {
+    if (!latestRebalanceTicket?.valid) return;
+    const blob = new Blob([rebalanceTicketCsv()], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `cairn-rebalance-ticket-${latestRebalanceTicket.asOf}.csv`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast("Rebalance ticket download started as CSV.");
+  }
+
+  function initializeRebalanceTicket() {
+    document.querySelector("#copy-rebalance-ticket")?.addEventListener("click", copyRebalanceTicket);
+    document.querySelector("#download-rebalance-ticket")?.addEventListener("click", downloadRebalanceTicket);
   }
 
   function renderRiskBars() {
@@ -2202,6 +2354,7 @@
   renderPrimitiveResults();
   renderStaticModules();
   initializeAllocationBuilder();
+  initializeRebalanceTicket();
   initializeSnapshotImport();
   initializeSavedPortfolioModels();
   initializeScenarioLab();

@@ -179,3 +179,25 @@ implements its own import parser, validation rules and preview interface.
 Ghostfolio is AGPL-3.0 licensed. This was a README and release-level review only;
 no source code, data or visual assets were copied. Cairn implements a separate
 browser-local model with no account, server or brokerage integration.
+
+## 2026-12-18
+
+| Source | Observed pattern | Decision | Cairn application |
+| --- | --- | --- | --- |
+| `PyPortfolio/PyPortfolioOpt` | Release `v1.6.0`, published 2026-02-26 under MIT, demonstrates the handoff from continuous portfolio weights to a concrete allocation using latest prices and available capital, including the unallocated remainder | Adapt | Turn a constraint-valid working draft into an inspectable paper rebalance sheet showing current versus target weights, percentage-point changes, direction, turnover and estimated cost, with Markdown copy and CSV download |
+
+### Accepted local change
+
+- Added a live instruction table that recomputes whenever the draft changes.
+- Exposed current weight, target weight, change and Increase, Reduce or Hold
+  instruction for every asset.
+- Blocked copy and download until every displayed allocation constraint passes.
+- Added Markdown copy and CSV download with explicit paper-only, no-broker and
+  cost-limitation language.
+- Added command-palette navigation to the sheet.
+
+### Reuse boundary
+
+The repository is MIT-licensed. This review used only the public README and
+release metadata; no source code, data or visual assets were copied. Cairn does
+not implement broker execution, share-lot sizing or live quote allocation.

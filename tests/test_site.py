@@ -280,4 +280,26 @@ def test_saved_model_portfolios_support_names_and_versions():
     assert "ghostfolio/ghostfolio" in radar
     assert "3.106.0" in radar
     assert "| Complete | Saved model portfolios |" in optimization
-    assert "| Next | Rebalance ticket |" in optimization
+    assert "| Complete | Rebalance ticket |" in optimization
+
+
+def test_rebalance_ticket_exports_valid_weight_instructions():
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    script = (ROOT / "assets" / "js" / "cairn.js").read_text(encoding="utf-8")
+    radar = (ROOT / "docs" / "OPEN_SOURCE_RADAR.md").read_text(encoding="utf-8")
+    optimization = (ROOT / "docs" / "OPTIMIZATION_ROADMAP.md").read_text(encoding="utf-8")
+    assert 'id="rebalance-ticket-panel"' in html
+    assert 'id="rebalance-ticket-status"' in html
+    assert 'id="rebalance-ticket-rows"' in html
+    assert 'id="copy-rebalance-ticket"' in html
+    assert 'id="download-rebalance-ticket"' in html
+    assert "does not connect to a broker" in html
+    assert "function renderRebalanceTicket" in script
+    assert "function rebalanceTicketMarkdown" in script
+    assert "function rebalanceTicketCsv" in script
+    assert "Rebalance ticket copied as Markdown." in script
+    assert "Rebalance ticket download started as CSV." in script
+    assert "PyPortfolio/PyPortfolioOpt" in radar
+    assert "v1.6.0" in radar
+    assert "| Complete | Rebalance ticket |" in optimization
+    assert "| Next | Insurance constraint layer |" in optimization

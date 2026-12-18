@@ -23,8 +23,8 @@ and product reliability rather than adding more top-level pages.
 | Complete | Guided demo and empty states | Explain the portfolio case without hiding failure or missing-data states |
 | Complete | Portfolio snapshot import | Validate local CSV/JSON holdings without uploading private data |
 | Complete | Saved model portfolios | Keep policy, current and challenger portfolios with versioned names |
-| Next | Rebalance ticket | Turn a valid draft into an inspectable trade instruction sheet |
-| Planned | Insurance constraint layer | Add duration gaps, liquidity floors and capital-style constraints |
+| Complete | Rebalance ticket | Turn a valid draft into an inspectable trade instruction sheet |
+| Next | Insurance constraint layer | Add duration gaps, liquidity floors and capital-style constraints |
 | Planned | Fixed-income and FX analytics | Expose curve, duration, credit-spread and currency sensitivities |
 | Planned | Manager research screening | Compare public fund proxies on process, risk, drawdown and consistency |
 | Planned | Holdings-based Brinson attribution | Separate allocation and selection when holdings are available |

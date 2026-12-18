@@ -239,6 +239,8 @@ try {
           await new Promise((resolve) => setTimeout(resolve, 60));
           const invalidStatus = document.querySelector("#allocation-constraint-status").textContent.trim();
           const headlineInvalid = spyNumber.getAttribute("aria-invalid");
+          const invalidTicketStatus = document.querySelector("#rebalance-ticket-status").textContent.trim();
+          const invalidTicketCopyDisabled = document.querySelector("#copy-rebalance-ticket").disabled;
           document.querySelector("#use-policy-allocation").click();
           await new Promise((resolve) => setTimeout(resolve, 60));
           const restoredStatus = document.querySelector("#allocation-constraint-status").textContent.trim();
@@ -272,6 +274,34 @@ try {
           const snapshotSpy = document.querySelector('[data-allocation-ticker="SPY"][data-allocation-control-type="number"]').value;
           const snapshotAppliedStatus = document.querySelector("#allocation-constraint-status").textContent.trim();
           const snapshotToast = document.querySelector("#toast").textContent.trim();
+          const ticketStatus = document.querySelector("#rebalance-ticket-status").textContent.trim();
+          const ticketRows = document.querySelectorAll("#rebalance-ticket-rows tr").length;
+          const ticketTurnover = document.querySelector("#ticket-turnover").textContent.trim();
+          const ticketCost = document.querySelector("#ticket-cost").textContent.trim();
+          const ticketCopyEnabled = !document.querySelector("#copy-rebalance-ticket").disabled;
+          const ticketDownloadEnabled = !document.querySelector("#download-rebalance-ticket").disabled;
+          Object.defineProperty(navigator, "clipboard", {
+            configurable: true,
+            value: { writeText: async (text) => { window.__cairnTicketCopy = text; } },
+          });
+          document.querySelector("#copy-rebalance-ticket").click();
+          await new Promise((resolve) => setTimeout(resolve, 40));
+          const ticketCopyText = window.__cairnTicketCopy || "";
+          const originalCreateObjectUrl = URL.createObjectURL;
+          const originalAnchorClick = HTMLAnchorElement.prototype.click;
+          URL.createObjectURL = function (blob) {
+            window.__cairnTicketBlob = blob;
+            return originalCreateObjectUrl.call(URL, blob);
+          };
+          HTMLAnchorElement.prototype.click = function () {
+            window.__cairnTicketDownload = this.download;
+          };
+          document.querySelector("#download-rebalance-ticket").click();
+          await new Promise((resolve) => setTimeout(resolve, 40));
+          const ticketCsv = window.__cairnTicketBlob ? await window.__cairnTicketBlob.text() : "";
+          const ticketDownload = window.__cairnTicketDownload || "";
+          URL.createObjectURL = originalCreateObjectUrl;
+          HTMLAnchorElement.prototype.click = originalAnchorClick;
           const modelName = document.querySelector("#saved-model-name");
           const modelSelect = document.querySelector("#saved-model-select");
           const modelVersion = document.querySelector("#saved-model-version");
@@ -466,6 +496,8 @@ try {
             policyStatus,
             invalidStatus,
             headlineInvalid,
+            invalidTicketStatus,
+            invalidTicketCopyDisabled,
             restoredStatus,
             snapshotOpened,
             snapshotPrivacy,
@@ -482,6 +514,15 @@ try {
             snapshotSpy,
             snapshotAppliedStatus,
             snapshotToast,
+            ticketStatus,
+            ticketRows,
+            ticketTurnover,
+            ticketCost,
+            ticketCopyEnabled,
+            ticketDownloadEnabled,
+            ticketCopyText,
+            ticketCsv,
+            ticketDownload,
             modelFirstSave,
             modelSecondVersion,
             duplicateFeedback,
@@ -551,6 +592,8 @@ try {
         value.policyStatus !== "Pass" ||
         !value.invalidStatus.includes("issue") ||
         value.headlineInvalid !== "true" ||
+        value.invalidTicketStatus.includes("0 issue") ||
+        !value.invalidTicketCopyDisabled ||
         value.restoredStatus !== "Pass" ||
         !value.snapshotOpened ||
         !value.snapshotPrivacy.includes("Nothing is uploaded or sent to a server.") ||
@@ -567,6 +610,18 @@ try {
         value.snapshotSpy !== "20.0" ||
         value.snapshotAppliedStatus !== "Pass" ||
         value.snapshotToast !== "Local snapshot applied to the allocation draft." ||
+        value.ticketStatus !== "Ready" ||
+        value.ticketRows !== 8 ||
+        value.ticketTurnover === "—" ||
+        value.ticketCost === "—" ||
+        !value.ticketCopyEnabled ||
+        !value.ticketDownloadEnabled ||
+        !value.ticketCopyText.includes("# Cairn rebalance instruction sheet") ||
+        !value.ticketCopyText.includes("No broker connection, order placement or real money.") ||
+        !value.ticketCopyText.includes("| SPY |") ||
+        !value.ticketCsv.startsWith("ticker,asset,current_weight,target_weight,change_pp,instruction") ||
+        !value.ticketCsv.includes("SPY") ||
+        value.ticketDownload !== "cairn-rebalance-ticket-2026-10-31.csv" ||
         value.modelFirstSave.count !== "1 model · 1 version" ||
         value.modelFirstSave.version !== "1" ||
         !value.modelFirstSave.feedback.includes("Saved Insurance core as version 1") ||

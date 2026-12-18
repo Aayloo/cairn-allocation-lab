@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-18 — Rebalance ticket
+
+- Added a live paper rebalance sheet comparing current proxy weights with the
+  working draft, including target weights, change, direction, turnover and
+  estimated cost.
+- Blocked ticket export whenever any allocation constraint fails.
+- Added Markdown copy and CSV download with explicit paper-only, no-broker and
+  implementation-cost limitations.
+- Added command-palette navigation and mobile-safe table handling.
+- Reviewed PyPortfolioOpt’s continuous-to-concrete allocation handoff without
+  copying source or data.
+
 ## 2026-12-17 — Saved model portfolios
 
 - Added a local library for multiple named allocation models.

@@ -461,6 +461,51 @@
             </div>
           </article>
 
+          <article class="panel rebalance-ticket-panel" id="rebalance-ticket-panel" aria-labelledby="rebalance-ticket-title">
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker">Execution handoff</span>
+                <h2 id="rebalance-ticket-title">Rebalance instruction sheet</h2>
+              </div>
+              <div class="ticket-actions">
+                <span class="signal-chip signal-chip--pending" id="rebalance-ticket-status">Checking</span>
+                <button class="text-action" id="copy-rebalance-ticket" type="button" disabled>Copy Markdown</button>
+                <button class="text-action" id="download-rebalance-ticket" type="button" disabled>Download CSV</button>
+              </div>
+            </div>
+            <p class="panel-copy panel-copy--small">
+              A paper-only drift plan from the latest public proxy weights to the working draft.
+              Cairn does not connect to a broker or place orders.
+            </p>
+            <div class="ticket-summary">
+              <div><span>Source</span><strong>Current public paper portfolio</strong></div>
+              <div><span>Reference data</span><strong id="ticket-reference">—</strong></div>
+              <div><span>One-way turnover</span><strong id="ticket-turnover">—</strong></div>
+              <div><span>Estimated cost</span><strong id="ticket-cost">—</strong></div>
+            </div>
+            <p class="ticket-message" id="rebalance-ticket-message" role="status">
+              Resolve draft constraints before exporting instructions.
+            </p>
+            <div class="ticket-table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Asset</th>
+                    <th>Current</th>
+                    <th>Target</th>
+                    <th>Change</th>
+                    <th>Instruction</th>
+                  </tr>
+                </thead>
+                <tbody id="rebalance-ticket-rows"></tbody>
+              </table>
+            </div>
+            <p class="ticket-limitations">
+              Weight instructions only. The estimated cost uses the published one-way turnover
+              assumption and excludes tax, spreads, lot sizes, liquidity and financing.
+            </p>
+          </article>
+
           <article class="panel saved-models-panel" id="saved-models-panel" aria-labelledby="saved-models-title">
             <div class="panel-head">
               <div>
