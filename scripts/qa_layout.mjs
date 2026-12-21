@@ -302,6 +302,47 @@ try {
           const ticketDownload = window.__cairnTicketDownload || "";
           URL.createObjectURL = originalCreateObjectUrl;
           HTMLAnchorElement.prototype.click = originalAnchorClick;
+          const insuranceInput = (key, value) => {
+            const input = document.querySelector('[data-insurance-key="' + key + '"]');
+            input.value = String(value);
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          };
+          const insuranceDefault = {
+            status: document.querySelector("#insurance-overall-status").textContent.trim(),
+            duration: document.querySelector("#insurance-asset-duration").textContent.trim(),
+            durationStatus: document.querySelector("#insurance-duration-status").textContent.trim(),
+            liquidityStatus: document.querySelector("#insurance-liquidity-status").textContent.trim(),
+            capitalStatus: document.querySelector("#insurance-capital-status").textContent.trim(),
+            liquidity: document.querySelector("#insurance-liquidity-coverage").textContent.trim(),
+            capital: document.querySelector("#insurance-capital-charge").textContent.trim(),
+            scheduleRows: document.querySelectorAll("#insurance-schedule-table tbody tr").length,
+          };
+          insuranceInput("liabilityDuration", 3);
+          insuranceInput("liquidityFloor", 90);
+          insuranceInput("capitalBudget", 1);
+          await new Promise((resolve) => setTimeout(resolve, 40));
+          const insuranceStressed = {
+            status: document.querySelector("#insurance-overall-status").textContent.trim(),
+            durationStatus: document.querySelector("#insurance-duration-status").textContent.trim(),
+            liquidityStatus: document.querySelector("#insurance-liquidity-status").textContent.trim(),
+            capitalStatus: document.querySelector("#insurance-capital-status").textContent.trim(),
+            summary: document.querySelector("#insurance-summary").textContent.trim(),
+          };
+          document.querySelector("#reset-insurance-assumptions").click();
+          await new Promise((resolve) => setTimeout(resolve, 30));
+          const insuranceReset = {
+            liability: document.querySelector("#insurance-liability-duration").value,
+            liquidity: document.querySelector("#insurance-liquidity-floor").value,
+            budget: document.querySelector("#insurance-capital-budget").value,
+            status: document.querySelector("#insurance-overall-status").textContent.trim(),
+          };
+          insuranceInput("liabilityDuration", 3);
+          await new Promise((resolve) => setTimeout(resolve, 30));
+          const insuranceAdjusted = {
+            status: document.querySelector("#insurance-overall-status").textContent.trim(),
+            gap: document.querySelector("#insurance-duration-gap").textContent.trim(),
+            liability: document.querySelector("#insurance-liability-duration").value,
+          };
           const modelName = document.querySelector("#saved-model-name");
           const modelSelect = document.querySelector("#saved-model-select");
           const modelVersion = document.querySelector("#saved-model-version");
@@ -523,6 +564,10 @@ try {
             ticketCopyText,
             ticketCsv,
             ticketDownload,
+            insuranceDefault,
+            insuranceStressed,
+            insuranceReset,
+            insuranceAdjusted,
             modelFirstSave,
             modelSecondVersion,
             duplicateFeedback,
@@ -622,6 +667,26 @@ try {
         !value.ticketCsv.startsWith("ticker,asset,current_weight,target_weight,change_pp,instruction") ||
         !value.ticketCsv.includes("SPY") ||
         value.ticketDownload !== "cairn-rebalance-ticket-2026-10-31.csv" ||
+        value.insuranceDefault.status !== "1 issue" ||
+        value.insuranceDefault.duration !== "2.56 years" ||
+        value.insuranceDefault.durationStatus !== "Outside tolerance" ||
+        value.insuranceDefault.liquidityStatus !== "Pass" ||
+        value.insuranceDefault.capitalStatus !== "Pass" ||
+        value.insuranceDefault.liquidity !== "84.8%" ||
+        value.insuranceDefault.capital !== "5.30%" ||
+        value.insuranceDefault.scheduleRows !== 8 ||
+        value.insuranceStressed.status !== "2 issues" ||
+        value.insuranceStressed.durationStatus !== "Pass" ||
+        value.insuranceStressed.liquidityStatus !== "Below floor" ||
+        value.insuranceStressed.capitalStatus !== "Over budget" ||
+        !value.insuranceStressed.summary.includes("Liquidity coverage") ||
+        value.insuranceReset.liability !== "6" ||
+        value.insuranceReset.liquidity !== "70" ||
+        value.insuranceReset.budget !== "5.5" ||
+        value.insuranceReset.status !== "1 issue" ||
+        value.insuranceAdjusted.status !== "Pass" ||
+        !value.insuranceAdjusted.gap.includes("-0.44 years") ||
+        value.insuranceAdjusted.liability !== "3" ||
         value.modelFirstSave.count !== "1 model · 1 version" ||
         value.modelFirstSave.version !== "1" ||
         !value.modelFirstSave.feedback.includes("Saved Insurance core as version 1") ||
@@ -711,6 +776,8 @@ try {
           reviewPressed: document.querySelector('[data-ledger-filter="review"]').getAttribute("aria-pressed"),
           reviewEntries: document.querySelectorAll(".ledger-entry").length,
           savedModelCount: document.querySelector("#saved-model-count").textContent.trim(),
+          insuranceLiability: document.querySelector("#insurance-liability-duration").value,
+          insuranceStatus: document.querySelector("#insurance-overall-status").textContent.trim(),
           restoredToast: document.querySelector("#toast").textContent.trim(),
         }))()`,
       });
@@ -724,6 +791,8 @@ try {
         restoredValue.reviewPressed !== "true" ||
         restoredValue.reviewEntries !== 2 ||
         restoredValue.savedModelCount !== "2 models · 3 versions" ||
+        restoredValue.insuranceLiability !== "3" ||
+        restoredValue.insuranceStatus !== "Pass" ||
         restoredValue.restoredToast !== "Workspace context restored."
       ) {
         throw new Error(`workspace continuity failed: ${JSON.stringify(restoredValue)}`);

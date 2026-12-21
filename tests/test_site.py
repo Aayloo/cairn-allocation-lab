@@ -302,4 +302,32 @@ def test_rebalance_ticket_exports_valid_weight_instructions():
     assert "PyPortfolio/PyPortfolioOpt" in radar
     assert "v1.6.0" in radar
     assert "| Complete | Rebalance ticket |" in optimization
-    assert "| Next | Insurance constraint layer |" in optimization
+    assert "| Complete | Insurance constraint layer |" in optimization
+
+
+def test_insurance_constraint_layer_exposes_duration_liquidity_and_capital_checks():
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    script = (ROOT / "assets" / "js" / "cairn.js").read_text(encoding="utf-8")
+    radar = (ROOT / "docs" / "OPEN_SOURCE_RADAR.md").read_text(encoding="utf-8")
+    optimization = (ROOT / "docs" / "OPTIMIZATION_ROADMAP.md").read_text(encoding="utf-8")
+    assert 'id="insurance-constraint-layer"' in html
+    assert 'id="insurance-liability-duration"' in html
+    assert 'id="insurance-duration-tolerance"' in html
+    assert 'id="insurance-liquidity-floor"' in html
+    assert 'id="insurance-capital-budget"' in html
+    assert 'id="insurance-duration-status"' in html
+    assert 'id="insurance-liquidity-status"' in html
+    assert 'id="insurance-capital-status"' in html
+    assert 'id="insurance-schedule-table"' in html
+    public_copy = " ".join(html.split())
+    assert "not an actuarial valuation, regulatory capital model" in public_copy
+    assert "const insuranceProxySchedule" in script
+    assert "function renderInsuranceConstraints" in script
+    assert "function loadInsuranceAssumptions" in script
+    assert "Outside tolerance" in script
+    assert "Below floor" in script
+    assert "Over budget" in script
+    assert "dcajasn/Riskfolio-Lib" in radar
+    assert "Version 7.4.0" in radar
+    assert "| Complete | Insurance constraint layer |" in optimization
+    assert "| Next | Fixed-income and FX analytics |" in optimization

@@ -506,6 +506,65 @@
             </p>
           </article>
 
+          <article class="panel insurance-panel" id="insurance-constraint-layer" aria-labelledby="insurance-layer-title">
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker">Insurance constraint layer</span>
+                <h2 id="insurance-layer-title">Test the draft against explicit planning assumptions</h2>
+              </div>
+              <span class="signal-chip signal-chip--pending" id="insurance-overall-status">Checking</span>
+            </div>
+            <p class="panel-copy panel-copy--small">
+              An illustrative balance-sheet lens using public proxy sensitivities. It is not an
+              actuarial valuation, regulatory capital model, employer mandate or investment advice.
+            </p>
+            <div class="insurance-assumptions">
+              <label>
+                <span>Liability duration</span>
+                <span class="insurance-input"><input id="insurance-liability-duration" type="number" min="0" max="20" step="0.1" value="6" inputmode="decimal" data-insurance-key="liabilityDuration"><i>years</i></span>
+              </label>
+              <label>
+                <span>Duration tolerance</span>
+                <span class="insurance-input"><input id="insurance-duration-tolerance" type="number" min="0" max="10" step="0.1" value="1" inputmode="decimal" data-insurance-key="tolerance"><i>± years</i></span>
+              </label>
+              <label>
+                <span>Liquidity floor</span>
+                <span class="insurance-input"><input id="insurance-liquidity-floor" type="number" min="0" max="100" step="1" value="70" inputmode="decimal" data-insurance-key="liquidityFloor"><i>%</i></span>
+              </label>
+              <label>
+                <span>Risk-capital budget</span>
+                <span class="insurance-input"><input id="insurance-capital-budget" type="number" min="0" max="20" step="0.1" value="5.5" inputmode="decimal" data-insurance-key="capitalBudget"><i>%</i></span>
+              </label>
+              <button class="text-action" id="reset-insurance-assumptions" type="button">Reset assumptions</button>
+            </div>
+            <div class="insurance-results">
+              <div class="insurance-result">
+                <div><span>Asset duration</span><span class="signal-chip signal-chip--pending" id="insurance-duration-status">Checking</span></div>
+                <strong id="insurance-asset-duration">—</strong>
+                <small id="insurance-duration-gap">—</small>
+              </div>
+              <div class="insurance-result">
+                <div><span>One-month liquidity coverage</span><span class="signal-chip signal-chip--pending" id="insurance-liquidity-status">Checking</span></div>
+                <strong id="insurance-liquidity-coverage">—</strong>
+                <small id="insurance-liquidity-note">—</small>
+              </div>
+              <div class="insurance-result">
+                <div><span>Risk-capital proxy</span><span class="signal-chip signal-chip--pending" id="insurance-capital-status">Checking</span></div>
+                <strong id="insurance-capital-charge">—</strong>
+                <small id="insurance-capital-note">—</small>
+              </div>
+            </div>
+            <p class="insurance-summary" id="insurance-summary" role="status">Calculating against the working draft.</p>
+            <details class="insurance-schedule">
+              <summary>Inspect proxy duration, liquidity and capital charges</summary>
+              <p>
+                Duration comes from the published scenario model. Liquidity credits and capital
+                charges are fixed illustrative assumptions held in the browser—not vendor or employer data.
+              </p>
+              <div id="insurance-schedule-table"></div>
+            </details>
+          </article>
+
           <article class="panel saved-models-panel" id="saved-models-panel" aria-labelledby="saved-models-title">
             <div class="panel-head">
               <div>

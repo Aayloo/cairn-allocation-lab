@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-21 — Insurance constraint layer
+
+- Added editable liability-duration, duration-tolerance, liquidity-floor and
+  risk-capital budget assumptions to the Allocation workspace.
+- Added live asset-duration, liquidity-coverage and risk-capital proxy results
+  with explicit Pass or exception states for the working draft.
+- Added an inspectable public-proxy schedule covering duration, liquidity credit
+  and capital charge for every asset.
+- Persisted assumptions locally, included them in workspace reset and labeled the
+  lens as planning analysis rather than actuarial, regulatory or employer data.
+- Reviewed Riskfolio-Lib’s explicit constraint-budget pattern without copying
+  source or visual assets.
+
 ## 2026-12-18 — Rebalance ticket
 
 - Added a live paper rebalance sheet comparing current proxy weights with the

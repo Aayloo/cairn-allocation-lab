@@ -1692,6 +1692,220 @@ h1 {
   line-height: 1.55;
 }
 
+.insurance-panel {
+  margin-bottom: 14px;
+  background:
+    radial-gradient(circle at 90% 0, rgba(244, 191, 117, 0.075), transparent 19rem),
+    var(--surface);
+}
+
+.insurance-assumptions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  gap: 10px;
+  align-items: end;
+  margin-top: 19px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.insurance-assumptions > label > span:first-child {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--muted);
+  font-size: 0.62rem;
+  font-weight: 600;
+}
+
+.insurance-input {
+  position: relative;
+  display: block;
+}
+
+.insurance-input input {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 64px 8px 10px;
+  color: var(--text);
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  outline: 0;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+
+.insurance-input input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(102, 215, 170, 0.12);
+}
+
+.insurance-input i {
+  position: absolute;
+  top: 50%;
+  right: 9px;
+  color: var(--faint);
+  font-family: var(--font-mono);
+  font-size: 0.53rem;
+  font-style: normal;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.insurance-assumptions .text-action {
+  white-space: nowrap;
+}
+
+.insurance-results {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 13px;
+}
+
+.insurance-result {
+  min-height: 130px;
+  padding: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+
+.insurance-result > div {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.insurance-result > div > span:first-child {
+  color: var(--faint);
+  font-size: 0.59rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.insurance-result strong,
+.insurance-result small {
+  display: block;
+}
+
+.insurance-result strong {
+  margin-top: 18px;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 1.08rem;
+  font-weight: 500;
+}
+
+.insurance-result small {
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 0.62rem;
+  line-height: 1.45;
+}
+
+.insurance-summary {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 0.69rem;
+  line-height: 1.55;
+}
+
+.insurance-schedule {
+  margin-top: 13px;
+  border-top: 1px solid var(--line);
+}
+
+.insurance-schedule summary {
+  padding: 12px 0 4px;
+  color: var(--accent);
+  font-size: 0.66rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.insurance-schedule > p {
+  margin: 6px 0 11px;
+  color: var(--faint);
+  font-size: 0.62rem;
+  line-height: 1.55;
+}
+
+#insurance-schedule-table {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+#insurance-schedule-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+#insurance-schedule-table th,
+#insurance-schedule-table td {
+  padding: 8px 10px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 0.61rem;
+}
+
+#insurance-schedule-table th:first-child,
+#insurance-schedule-table td:first-child {
+  text-align: left;
+}
+
+#insurance-schedule-table th {
+  color: var(--faint);
+  font-size: 0.56rem;
+  font-weight: 500;
+}
+
+#insurance-schedule-table td {
+  color: var(--muted);
+}
+
+#insurance-schedule-table td strong,
+#insurance-schedule-table td small {
+  display: block;
+}
+
+#insurance-schedule-table td strong {
+  color: var(--text-soft);
+  font-weight: 600;
+}
+
+#insurance-schedule-table td small {
+  margin-top: 2px;
+  color: var(--faint);
+  font-family: inherit;
+  font-size: 0.55rem;
+}
+
+#insurance-schedule-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+@media (max-width: 1100px) {
+  .insurance-assumptions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .insurance-results {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .insurance-assumptions {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 900px) {
   .ticket-summary {
     grid-template-columns: repeat(2, minmax(0, 1fr));

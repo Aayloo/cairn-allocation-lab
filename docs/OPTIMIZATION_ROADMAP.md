@@ -24,8 +24,8 @@ and product reliability rather than adding more top-level pages.
 | Complete | Portfolio snapshot import | Validate local CSV/JSON holdings without uploading private data |
 | Complete | Saved model portfolios | Keep policy, current and challenger portfolios with versioned names |
 | Complete | Rebalance ticket | Turn a valid draft into an inspectable trade instruction sheet |
-| Next | Insurance constraint layer | Add duration gaps, liquidity floors and capital-style constraints |
-| Planned | Fixed-income and FX analytics | Expose curve, duration, credit-spread and currency sensitivities |
+| Complete | Insurance constraint layer | Add duration gaps, liquidity floors and capital-style constraints |
+| Next | Fixed-income and FX analytics | Expose curve, duration, credit-spread and currency sensitivities |
 | Planned | Manager research screening | Compare public fund proxies on process, risk, drawdown and consistency |
 | Planned | Holdings-based Brinson attribution | Separate allocation and selection when holdings are available |
 | Planned | Factor exposure decomposition | Add transparent equity, rates, credit and FX factor lenses |

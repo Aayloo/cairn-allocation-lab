@@ -54,12 +54,14 @@
   const scenarioStorageKey = "cairn-scenario-v1";
   const ledgerFilterStorageKey = "cairn-ledger-filter-v1";
   const savedPortfolioStorageKey = "cairn-saved-portfolios-v1";
+  const insuranceAssumptionsStorageKey = "cairn-insurance-assumptions-v1";
   const workspaceStateKeys = [
     allocationStorageKey,
     chartRangeStorageKey,
     scenarioStorageKey,
     ledgerFilterStorageKey,
     savedPortfolioStorageKey,
+    insuranceAssumptionsStorageKey,
   ];
 
   function readWorkspaceState(key) {
@@ -106,11 +108,12 @@
     { title: "Explain performance", detail: "Return contribution and calendar years", icon: "attribution", target: "attribution", shortcut: "G P" },
     { title: "Read research thesis", detail: "Decision record, falsification conditions and roadmap", icon: "research", target: "research", shortcut: "G S" },
     { title: "Audit the evidence", detail: "Data lineage, tests and downloads", icon: "evidence", target: "evidence", shortcut: "G E" },
+    { title: "Open insurance constraints", detail: "Inspect duration gap, liquidity floor and risk-capital proxy", icon: "risk", action: { type: "element", target: "allocation", selector: "#insurance-constraint-layer" }, shortcut: "AAL" },
     { title: "Open rebalance ticket", detail: "Inspect weight changes, turnover and estimated cost", icon: "attribution", action: { type: "element", target: "allocation", selector: "#rebalance-ticket-panel" }, shortcut: "TICKET" },
     { title: "Import local snapshot", detail: "Validate a local CSV or JSON allocation without uploading it", icon: "download", action: "snapshot", shortcut: "LOCAL" },
     { title: "Start guided walkthrough", detail: "Trace one allocation decision from scope to evidence", icon: "arrow", action: "tour", shortcut: "GUIDE" },
     { title: "Keyboard shortcuts", detail: "Open the Cairn command reference", icon: "keyboard", action: "shortcuts", shortcut: "?" },
-    { title: "Reset local workspace state", detail: "Clear saved range, scenario, filters, allocation draft and model versions", icon: "close", action: "reset-state", shortcut: "LOCAL" },
+    { title: "Reset local workspace state", detail: "Clear range, scenario, filters, draft, model versions and local assumptions", icon: "close", action: "reset-state", shortcut: "LOCAL" },
   ];
 
   function readPath(object, path) {
@@ -417,6 +420,7 @@
       status.classList.add(failures ? "signal-chip--error" : "signal-chip--positive");
     }
     renderRebalanceTicket({ constraints, failures, total, turnover, cost });
+    renderInsuranceConstraints();
     saveAllocationDraft();
   }
 
@@ -1085,6 +1089,198 @@
   function initializeRebalanceTicket() {
     document.querySelector("#copy-rebalance-ticket")?.addEventListener("click", copyRebalanceTicket);
     document.querySelector("#download-rebalance-ticket")?.addEventListener("click", downloadRebalanceTicket);
+  }
+
+  const defaultInsuranceAssumptions = Object.freeze({
+    liabilityDuration: 6,
+    tolerance: 1,
+    liquidityFloor: 70,
+    capitalBudget: 5.5,
+  });
+  const insuranceAssumptionLimits = {
+    liabilityDuration: [0, 20],
+    tolerance: [0, 10],
+    liquidityFloor: [0, 100],
+    capitalBudget: [0, 20],
+  };
+  const insuranceProxySchedule = {
+    SPY: { liquidity: 0.85, capital: 0.08 },
+    VEA: { liquidity: 0.8, capital: 0.08 },
+    EEM: { liquidity: 0.65, capital: 0.1 },
+    IEF: { liquidity: 0.95, capital: 0.02 },
+    LQD: { liquidity: 0.8, capital: 0.04 },
+    GLD: { liquidity: 0.9, capital: 0.05 },
+    DBC: { liquidity: 0.65, capital: 0.07 },
+    BIL: { liquidity: 1, capital: 0.005 },
+  };
+  let insuranceAssumptions = { ...defaultInsuranceAssumptions };
+
+  function clampInsuranceValue(key, value) {
+    const [minimum, maximum] = insuranceAssumptionLimits[key] || [0, 0];
+    const numeric = Number(value);
+    if (!Number.isFinite(numeric)) return defaultInsuranceAssumptions[key];
+    return Math.max(minimum, Math.min(maximum, numeric));
+  }
+
+  function loadInsuranceAssumptions() {
+    try {
+      const stored = JSON.parse(readWorkspaceState(insuranceAssumptionsStorageKey) || "null");
+      if (!stored || typeof stored !== "object") return { ...defaultInsuranceAssumptions };
+      return Object.fromEntries(Object.keys(defaultInsuranceAssumptions).map((key) => [
+        key,
+        clampInsuranceValue(key, stored[key] ?? defaultInsuranceAssumptions[key]),
+      ]));
+    } catch {
+      return { ...defaultInsuranceAssumptions };
+    }
+  }
+
+  function persistInsuranceAssumptions() {
+    writeWorkspaceState(insuranceAssumptionsStorageKey, JSON.stringify(insuranceAssumptions));
+  }
+
+  function syncInsuranceControls() {
+    document.querySelectorAll("[data-insurance-key]").forEach((input) => {
+      input.value = String(insuranceAssumptions[input.dataset.insuranceKey]);
+    });
+  }
+
+  function setInsuranceChip(selector, label, passing) {
+    const chip = document.querySelector(selector);
+    if (!chip) return;
+    chip.textContent = label;
+    chip.classList.remove("signal-chip--pending", "signal-chip--positive", "signal-chip--error");
+    chip.classList.add(passing ? "signal-chip--positive" : "signal-chip--error");
+  }
+
+  function signedYears(value) {
+    const sign = value > 0 ? "+" : "";
+    return `${sign}${value.toFixed(2)} years`;
+  }
+
+  function insurancePercent(value, digits = 1) {
+    const factor = 10 ** digits;
+    const rounded = Math.round((value * 100 + 1e-9) * factor) / factor;
+    return rounded.toFixed(digits);
+  }
+
+  function renderInsuranceScheduleTable() {
+    const container = document.querySelector("#insurance-schedule-table");
+    if (!container) return;
+    container.innerHTML = `
+      <table>
+        <thead>
+          <tr><th>Proxy</th><th>Duration</th><th>Liquidity credit</th><th>Capital charge</th></tr>
+        </thead>
+        <tbody>
+          ${Object.keys(results.policy_weights || {}).map((ticker) => {
+            const duration = Number(results.scenario_model?.assets?.[ticker]?.duration_years || 0);
+            const schedule = insuranceProxySchedule[ticker] || { liquidity: 0, capital: 0 };
+            return `
+              <tr>
+                <td><strong>${ticker}</strong><small>${results.ticker_labels?.[ticker] || ""}</small></td>
+                <td>${duration.toFixed(1)} yrs</td>
+                <td>${(schedule.liquidity * 100).toFixed(0)}%</td>
+                <td>${(schedule.capital * 100).toFixed(1)}%</td>
+              </tr>
+            `;
+          }).join("")}
+        </tbody>
+      </table>
+    `;
+  }
+
+  function renderInsuranceConstraints({ syncControls = true } = {}) {
+    if (!document.querySelector("#insurance-constraint-layer")) return;
+    if (syncControls) syncInsuranceControls();
+    const tickers = Object.keys(results.policy_weights || {});
+    const total = tickers.reduce((sum, ticker) => sum + Number(draftWeights[ticker] || 0), 0);
+    const totalValid = Math.abs(total - 1) <= allocationLimits.tolerance;
+    const assetDuration = tickers.reduce((sum, ticker) => {
+      const duration = Number(results.scenario_model?.assets?.[ticker]?.duration_years || 0);
+      return sum + Number(draftWeights[ticker] || 0) * duration;
+    }, 0);
+    const durationGap = assetDuration - insuranceAssumptions.liabilityDuration;
+    const liquidityCoverage = tickers.reduce((sum, ticker) => {
+      const credit = insuranceProxySchedule[ticker]?.liquidity || 0;
+      return sum + Number(draftWeights[ticker] || 0) * credit;
+    }, 0);
+    const capitalCharge = tickers.reduce((sum, ticker) => {
+      const charge = insuranceProxySchedule[ticker]?.capital || 0;
+      return sum + Number(draftWeights[ticker] || 0) * charge;
+    }, 0);
+    const durationPass = totalValid && Math.abs(durationGap) <= insuranceAssumptions.tolerance + 1e-9;
+    const liquidityPass = totalValid && liquidityCoverage + 1e-9 >= insuranceAssumptions.liquidityFloor / 100;
+    const capitalPass = totalValid && capitalCharge <= insuranceAssumptions.capitalBudget / 100 + 1e-9;
+    const issues = [];
+    if (!totalValid) {
+      issues.push(`Working draft totals ${(total * 100).toFixed(2)}%; align to 100.00% before comparing insurance constraints.`);
+    } else {
+      if (!durationPass) {
+        issues.push(`Duration gap is ${signedYears(durationGap)} against a ±${insuranceAssumptions.tolerance.toFixed(2)}-year tolerance.`);
+      }
+      if (!liquidityPass) {
+        issues.push(`Liquidity coverage is ${insurancePercent(liquidityCoverage)}% versus a ${insuranceAssumptions.liquidityFloor.toFixed(1)}% floor.`);
+      }
+      if (!capitalPass) {
+        issues.push(`Risk-capital proxy is ${insurancePercent(capitalCharge, 2)}% versus a ${insuranceAssumptions.capitalBudget.toFixed(2)}% budget.`);
+      }
+    }
+
+    setText("#insurance-asset-duration", `${assetDuration.toFixed(2)} years`);
+    setText("#insurance-duration-gap", `Gap ${signedYears(durationGap)} · liability ${insuranceAssumptions.liabilityDuration.toFixed(2)} years · tolerance ±${insuranceAssumptions.tolerance.toFixed(2)}`);
+    setText("#insurance-liquidity-coverage", `${insurancePercent(liquidityCoverage)}%`);
+    setText("#insurance-liquidity-note", `Floor ${insuranceAssumptions.liquidityFloor.toFixed(1)}% · weighted public-proxy credit`);
+    setText("#insurance-capital-charge", `${insurancePercent(capitalCharge, 2)}%`);
+    const capitalDifference = (insuranceAssumptions.capitalBudget / 100) - capitalCharge;
+    setText("#insurance-capital-note", capitalDifference >= 0
+      ? `Budget ${insuranceAssumptions.capitalBudget.toFixed(2)}% · ${insurancePercent(capitalDifference, 2)} pp headroom`
+      : `Budget ${insuranceAssumptions.capitalBudget.toFixed(2)}% · ${insurancePercent(Math.abs(capitalDifference), 2)} pp over`);
+
+    if (!totalValid) {
+      setInsuranceChip("#insurance-duration-status", "Review draft", false);
+      setInsuranceChip("#insurance-liquidity-status", "Review draft", false);
+      setInsuranceChip("#insurance-capital-status", "Review draft", false);
+    } else {
+      setInsuranceChip("#insurance-duration-status", durationPass ? "Pass" : "Outside tolerance", durationPass);
+      setInsuranceChip("#insurance-liquidity-status", liquidityPass ? "Pass" : "Below floor", liquidityPass);
+      setInsuranceChip("#insurance-capital-status", capitalPass ? "Pass" : "Over budget", capitalPass);
+    }
+    const overall = document.querySelector("#insurance-overall-status");
+    if (overall) {
+      overall.textContent = !totalValid ? "Draft incomplete" : issues.length ? `${issues.length} issue${issues.length === 1 ? "" : "s"}` : "Pass";
+      overall.classList.remove("signal-chip--pending", "signal-chip--positive", "signal-chip--error");
+      overall.classList.add(!totalValid || issues.length ? "signal-chip--error" : "signal-chip--positive");
+    }
+    setText("#insurance-summary", issues.length
+      ? `Review required: ${issues.join(" ")}`
+      : "Within all three illustrative planning constraints. The schedule below states exactly which proxy assumptions drive the result.");
+  }
+
+  function initializeInsuranceConstraints() {
+    const panel = document.querySelector("#insurance-constraint-layer");
+    if (!panel) return;
+    insuranceAssumptions = loadInsuranceAssumptions();
+    renderInsuranceScheduleTable();
+    syncInsuranceControls();
+    panel.querySelectorAll("[data-insurance-key]").forEach((input) => {
+      const update = (syncControls) => {
+        if (input.value.trim() === "") return;
+        const key = input.dataset.insuranceKey;
+        insuranceAssumptions[key] = clampInsuranceValue(key, input.value);
+        persistInsuranceAssumptions();
+        renderInsuranceConstraints({ syncControls });
+      };
+      input.addEventListener("input", () => update(false));
+      input.addEventListener("change", () => update(true));
+    });
+    document.querySelector("#reset-insurance-assumptions")?.addEventListener("click", () => {
+      insuranceAssumptions = { ...defaultInsuranceAssumptions };
+      persistInsuranceAssumptions();
+      renderInsuranceConstraints();
+      showToast("Insurance planning assumptions reset.");
+    });
+    renderInsuranceConstraints();
   }
 
   function renderRiskBars() {
@@ -2355,6 +2551,7 @@
   renderStaticModules();
   initializeAllocationBuilder();
   initializeRebalanceTicket();
+  initializeInsuranceConstraints();
   initializeSnapshotImport();
   initializeSavedPortfolioModels();
   initializeScenarioLab();

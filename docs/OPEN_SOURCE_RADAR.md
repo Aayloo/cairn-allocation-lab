@@ -201,3 +201,31 @@ browser-local model with no account, server or brokerage integration.
 The repository is MIT-licensed. This review used only the public README and
 release metadata; no source code, data or visual assets were copied. Cairn does
 not implement broker execution, share-lot sizing or live quote allocation.
+
+## 2026-12-21
+
+| Source | Observed pattern | Decision | Cairn application |
+| --- | --- | --- | --- |
+| `dcajasn/Riskfolio-Lib` | Current `master` changelog Version 7.4.0 (repository updated 2026-11-04; no latest GitHub release is published) exposes explicit linear constraints for assets, classes and risk factors, including bounds, turnover and risk-contribution limits | Adapt | Add a transparent insurance-planning constraint layer that evaluates the working draft against editable liability-duration, liquidity-floor and risk-capital budget assumptions while disclosing every public-proxy mapping and limitation |
+
+### Accepted local change
+
+- Added editable liability duration, duration tolerance, liquidity floor and
+  risk-capital budget assumptions with local persistence and reset.
+- Calculated asset duration from the published scenario sensitivities and showed
+  the gap to the liability-duration assumption.
+- Calculated weighted one-month liquidity coverage from fixed proxy credits and
+  compared it with the chosen floor.
+- Calculated an illustrative risk-capital charge from fixed proxy charges and
+  compared it with the chosen budget.
+- Added Pass or exception labels for each test, an overall summary, an
+  inspectable assumption table and command-palette navigation.
+- Kept the feature clearly labeled as planning analysis rather than actuarial
+  valuation, regulatory capital, an employer mandate or investment advice.
+
+### Reuse boundary
+
+Riskfolio-Lib is BSD-3-Clause licensed. This review used only the public README,
+changelog and package metadata; no source code, data or visual assets were
+copied. Cairn uses its own deterministic public-proxy schedule and does not run
+or redistribute Riskfolio-Lib.
