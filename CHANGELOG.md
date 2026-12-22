@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-22 — Fixed-income and FX analytics
+
+- Added a Risk-workspace lens with parallel-rate, bear-steepener, bull-flattener,
+  credit-spread and USD/HKD shocks for the current paper portfolio.
+- Added rate duration, credit-spread duration, USD factor exposure and
+  illustrative short/long curve-bucket exposure.
+- Added per-asset rate PVBP, credit PVBP, USD exposure and selected-scenario
+  contribution with the largest contributor.
+- Disclosed the two-bucket duration split and excluded convexity, migration,
+  basis risk, interpolation and trade pricing.
+- Reviewed QuantLib’s separated yield, credit and FX component structure without
+  copying code or data.
+
 ## 2026-12-21 — Insurance constraint layer
 
 - Added editable liability-duration, duration-tolerance, liquidity-floor and

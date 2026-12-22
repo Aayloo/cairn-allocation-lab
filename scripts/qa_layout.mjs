@@ -415,6 +415,34 @@ try {
           document.querySelector('[data-scenario-preset="fx"]').click();
           await new Promise((resolve) => setTimeout(resolve, 50));
           const fxScenarioImpact = document.querySelector("#scenario-impact").textContent.trim();
+          const fiSelect = document.querySelector("#fi-fx-scenario");
+          const readFiFx = () => ({
+            label: document.querySelector("#fi-fx-scenario-label").textContent.trim(),
+            impact: document.querySelector("#fi-fx-impact").textContent.trim(),
+            driver: document.querySelector("#fi-fx-driver").textContent.trim(),
+          });
+          const fiParallel = {
+            ...readFiFx(),
+            rateDuration: document.querySelector("#fi-rate-duration").textContent.trim(),
+            creditDuration: document.querySelector("#fi-credit-duration").textContent.trim(),
+            usdExposure: document.querySelector("#fi-fx-exposure").textContent.trim(),
+            curveBuckets: document.querySelector("#fi-curve-buckets").textContent.trim(),
+            rows: document.querySelectorAll("#fi-fx-table tr").length,
+          };
+          fiSelect.value = "steepener";
+          fiSelect.dispatchEvent(new Event("change", { bubbles: true }));
+          const fiSteepener = readFiFx();
+          fiSelect.value = "flattener";
+          fiSelect.dispatchEvent(new Event("change", { bubbles: true }));
+          const fiFlattener = readFiFx();
+          fiSelect.value = "credit";
+          fiSelect.dispatchEvent(new Event("change", { bubbles: true }));
+          const fiCredit = readFiFx();
+          fiSelect.value = "fx";
+          fiSelect.dispatchEvent(new Event("change", { bubbles: true }));
+          const fiFx = readFiFx();
+          fiSelect.value = "parallel";
+          fiSelect.dispatchEvent(new Event("change", { bubbles: true }));
           document.querySelector('[data-scenario-preset="baseline"]').click();
           document.querySelector('.sidebar [data-view-target="attribution"]').click();
           await new Promise((resolve) => setTimeout(resolve, 60));
@@ -584,6 +612,11 @@ try {
             rateScenarioDriver,
             scenarioRows,
             fxScenarioImpact,
+            fiParallel,
+            fiSteepener,
+            fiFlattener,
+            fiCredit,
+            fiFx,
             attributionStatus,
             contributionGroups,
             yearCells,
@@ -708,6 +741,22 @@ try {
         !value.rateScenarioDriver.startsWith("IEF") ||
         value.scenarioRows !== 8 ||
         value.fxScenarioImpact !== "+5.0%" ||
+        value.fiParallel.label !== "Parallel rates +100 bp" ||
+        value.fiParallel.impact !== "-2.61%" ||
+        !value.fiParallel.driver.includes("IEF · -1.53%") ||
+        value.fiParallel.rateDuration !== "2.61 years" ||
+        value.fiParallel.creditDuration !== "0.92 years" ||
+        value.fiParallel.usdExposure !== "100.0%" ||
+        value.fiParallel.curveBuckets !== "0.54 / 2.08 years" ||
+        value.fiParallel.rows !== 8 ||
+        value.fiSteepener.impact !== "-2.34%" ||
+        !value.fiSteepener.driver.includes("IEF · -1.46%") ||
+        value.fiFlattener.impact !== "+1.58%" ||
+        !value.fiFlattener.driver.includes("IEF · +0.84%") ||
+        value.fiCredit.impact !== "-0.92%" ||
+        !value.fiCredit.driver.includes("LQD · -0.92%") ||
+        value.fiFx.impact !== "+5.00%" ||
+        !value.fiFx.driver.includes("IEF · +1.02%") ||
         value.attributionStatus !== "Identity closed" ||
         value.contributionGroups !== 4 ||
         value.yearCells !== 19 ||

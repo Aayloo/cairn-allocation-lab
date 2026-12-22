@@ -330,4 +330,28 @@ def test_insurance_constraint_layer_exposes_duration_liquidity_and_capital_check
     assert "dcajasn/Riskfolio-Lib" in radar
     assert "Version 7.4.0" in radar
     assert "| Complete | Insurance constraint layer |" in optimization
-    assert "| Next | Fixed-income and FX analytics |" in optimization
+    assert "| Complete | Fixed-income and FX analytics |" in optimization
+
+
+def test_fixed_income_and_fx_analytics_expose_curve_credit_and_currency_sensitivity():
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    script = (ROOT / "assets" / "js" / "cairn.js").read_text(encoding="utf-8")
+    radar = (ROOT / "docs" / "OPEN_SOURCE_RADAR.md").read_text(encoding="utf-8")
+    optimization = (ROOT / "docs" / "OPTIMIZATION_ROADMAP.md").read_text(encoding="utf-8")
+    assert 'id="fi-fx-analytics"' in html
+    assert 'id="fi-fx-scenario"' in html
+    assert 'id="fi-fx-impact"' in html
+    assert 'id="fi-rate-duration"' in html
+    assert 'id="fi-credit-duration"' in html
+    assert 'id="fi-fx-exposure"' in html
+    assert 'id="fi-curve-buckets"' in html
+    assert 'id="fi-fx-table"' in html
+    assert "Bear steepener" in html
+    assert "Bull flattener" in html
+    assert "const fiFxCurveProfiles" in script
+    assert "function renderFixedIncomeFxAnalytics" in script
+    assert "does not bootstrap curves" in " ".join(html.split())
+    assert "lballabio/QuantLib" in radar
+    assert "v1.44.1" in radar
+    assert "| Complete | Fixed-income and FX analytics |" in optimization
+    assert "| Next | Manager research screening |" in optimization

@@ -822,6 +822,67 @@
               sensitivities. They are not forecasts or trading recommendations.
             </p>
           </article>
+
+          <article class="panel fi-fx-panel" id="fi-fx-analytics" aria-labelledby="fi-fx-title">
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker">Fixed income and FX</span>
+                <h2 id="fi-fx-title">Separate curve, credit and currency sensitivity</h2>
+              </div>
+              <span class="signal-chip signal-chip--neutral">Current paper portfolio</span>
+            </div>
+            <p class="panel-copy panel-copy--small">
+              An illustrative sensitivity map built from public-proxy duration, spread-duration
+              and FX assumptions. It does not bootstrap curves, price bonds or model convexity.
+            </p>
+            <div class="fi-fx-layout">
+              <div class="fi-fx-control">
+                <label for="fi-fx-scenario">Curve and cross-asset lens</label>
+                <select id="fi-fx-scenario">
+                  <option value="parallel">Parallel rates +100 bp</option>
+                  <option value="steepener">Bear steepener · short +50 bp / long +100 bp</option>
+                  <option value="flattener">Bull flattener · short −100 bp / long −50 bp</option>
+                  <option value="credit">Credit spreads +100 bp</option>
+                  <option value="fx">USD/HKD +5%</option>
+                </select>
+                <p>
+                  Curve shape uses an illustrative short/long duration split: IEF 10/90,
+                  LQD 35/65 and BIL 100/0; other proxies are treated as non-rate assets.
+                </p>
+              </div>
+              <aside class="fi-fx-impact" aria-live="polite">
+                <span id="fi-fx-scenario-label">Parallel rates +100 bp</span>
+                <strong id="fi-fx-impact">—</strong>
+                <small id="fi-fx-driver">—</small>
+              </aside>
+            </div>
+            <div class="fi-fx-metrics">
+              <div><span>Rate duration</span><strong id="fi-rate-duration">—</strong><small>Parallel +100 bp impact <b id="fi-rate-impact">—</b></small></div>
+              <div><span>Credit spread duration</span><strong id="fi-credit-duration">—</strong><small>Credit +100 bp impact <b id="fi-credit-impact">—</b></small></div>
+              <div><span>USD factor exposure</span><strong id="fi-fx-exposure">—</strong><small>USD/HKD +5% impact <b id="fi-fx-base-impact">—</b></small></div>
+              <div><span>Short / long rate buckets</span><strong id="fi-curve-buckets">—</strong><small>Effective duration exposure</small></div>
+            </div>
+            <div class="fi-fx-table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Asset</th>
+                    <th>Weight</th>
+                    <th>Rate PVBP</th>
+                    <th>Credit PVBP</th>
+                    <th>USD exposure</th>
+                    <th>Selected impact</th>
+                  </tr>
+                </thead>
+                <tbody id="fi-fx-table"></tbody>
+              </table>
+            </div>
+            <p class="fi-fx-limitations">
+              PVBP is portfolio impact from a one-basis-point move. Missing convexity, credit
+              migration, basis risk, curve interpolation and hedge accounting can materially
+              change realised results.
+            </p>
+          </article>
         </section>
 
         <section class="workspace" id="attribution" data-view-panel hidden>

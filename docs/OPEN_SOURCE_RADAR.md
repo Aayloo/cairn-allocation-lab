@@ -229,3 +229,29 @@ Riskfolio-Lib is BSD-3-Clause licensed. This review used only the public README,
 changelog and package metadata; no source code, data or visual assets were
 copied. Cairn uses its own deterministic public-proxy schedule and does not run
 or redistribute Riskfolio-Lib.
+
+## 2026-12-22
+
+| Source | Observed pattern | Decision | Cairn application |
+| --- | --- | --- | --- |
+| `lballabio/QuantLib` | Release `v1.44.1`, published 2026-12-17, organizes rate, credit and FX modelling into separate public components—discount, forward and zero-yield curves; hazard-rate and default-density curves; and FX volatility term structures | Adapt | Expose a separate fixed-income and FX lens on the current paper portfolio: rate duration, short/long curve-bucket exposure, credit-spread duration, USD factor exposure and selectable parallel, steepener, flattener, credit and FX shocks with per-asset contributions |
+
+### Accepted local change
+
+- Added a selectable curve and cross-asset scenario view with portfolio impact
+  and largest contributor.
+- Added always-visible rate duration, credit-spread duration, USD exposure and
+  illustrative short/long rate-bucket metrics.
+- Added a per-asset table with rate PVBP, credit PVBP, USD exposure and selected
+  scenario contribution.
+- Disclosed the two-bucket duration split and all linear-sensitivity limits in
+  the interface.
+- Added command-palette navigation to the Risk-workspace lens.
+
+### Reuse boundary
+
+QuantLib’s GitHub API did not expose a recognised SPDX identifier, while its
+public `LICENSE.TXT` includes BSD-style redistribution terms. This review used
+only repository structure, README and release metadata; no QuantLib code, data
+or visual assets were copied or bundled. Cairn does not imply QuantLib-grade
+curve bootstrapping or instrument pricing.

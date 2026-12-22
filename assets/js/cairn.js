@@ -105,6 +105,7 @@
     { title: "Open command center", detail: "Portfolio overview and latest decision", icon: "command", target: "command", shortcut: "G D" },
     { title: "Inspect allocation", detail: "Policy weights, drift and constraints", icon: "allocation", target: "allocation", shortcut: "G A" },
     { title: "Review portfolio risk", detail: "Risk contribution and concentration", icon: "risk", target: "risk", shortcut: "G R" },
+    { title: "Open fixed-income and FX lens", detail: "Inspect rate, curve, credit and USD sensitivities", icon: "risk", action: { type: "element", target: "risk", selector: "#fi-fx-analytics" }, shortcut: "FI/FX" },
     { title: "Explain performance", detail: "Return contribution and calendar years", icon: "attribution", target: "attribution", shortcut: "G P" },
     { title: "Read research thesis", detail: "Decision record, falsification conditions and roadmap", icon: "research", target: "research", shortcut: "G S" },
     { title: "Audit the evidence", detail: "Data lineage, tests and downloads", icon: "evidence", target: "evidence", shortcut: "G E" },
@@ -1771,6 +1772,103 @@
     renderScenario();
   }
 
+  const fiFxCurveProfiles = {
+    IEF: { short: 0.1, long: 0.9 },
+    LQD: { short: 0.35, long: 0.65 },
+    BIL: { short: 1, long: 0 },
+  };
+  const fiFxScenarios = {
+    parallel: { label: "Parallel rates +100 bp", short: 0.01, long: 0.01, credit: 0, fx: 0 },
+    steepener: { label: "Bear steepener · short +50 bp / long +100 bp", short: 0.005, long: 0.01, credit: 0, fx: 0 },
+    flattener: { label: "Bull flattener · short −100 bp / long −50 bp", short: -0.01, long: -0.005, credit: 0, fx: 0 },
+    credit: { label: "Credit spreads +100 bp", short: 0, long: 0, credit: 0.01, fx: 0 },
+    fx: { label: "USD/HKD +5%", short: 0, long: 0, credit: 0, fx: 0.05 },
+  };
+
+  function fixedSignedPercent(value, digits = 2) {
+    if (!Number.isFinite(value)) return "—";
+    return `${value > 0 ? "+" : ""}${(value * 100).toFixed(digits)}%`;
+  }
+
+  function portfolioBps(value) {
+    const bps = value * 10_000;
+    return `${bps > 1e-10 ? "+" : ""}${bps.toFixed(2)} bps`;
+  }
+
+  function renderFixedIncomeFxAnalytics() {
+    const table = document.querySelector("#fi-fx-table");
+    const select = document.querySelector("#fi-fx-scenario");
+    if (!table || !select) return;
+    const scenario = fiFxScenarios[select.value] || fiFxScenarios.parallel;
+    const weights = results.latest_weights || {};
+    const assets = results.scenario_model?.assets || {};
+    const tickers = Object.keys(results.policy_weights || {});
+    const rows = tickers.map((ticker) => {
+      const weight = Number(weights[ticker] || 0);
+      const spec = assets[ticker] || {};
+      const duration = Number(spec.duration_years || 0);
+      const spreadDuration = Number(spec.spread_duration || 0);
+      const fxExposure = Number(spec.fx_exposure || 0);
+      const curve = fiFxCurveProfiles[ticker] || { short: 0, long: 0 };
+      const rateEffect = -weight * duration * (curve.short * scenario.short + curve.long * scenario.long);
+      const creditEffect = -weight * spreadDuration * scenario.credit;
+      const fxEffect = weight * fxExposure * scenario.fx;
+      return {
+        ticker,
+        weight,
+        duration,
+        spreadDuration,
+        fxExposure,
+        curve,
+        rateEffect,
+        creditEffect,
+        fxEffect,
+        selectedImpact: rateEffect + creditEffect + fxEffect,
+      };
+    });
+    const rateDuration = rows.reduce((sum, row) => sum + row.weight * row.duration, 0);
+    const creditDuration = rows.reduce((sum, row) => sum + row.weight * row.spreadDuration, 0);
+    const usdExposure = rows.reduce((sum, row) => sum + row.weight * row.fxExposure, 0);
+    const shortDuration = rows.reduce((sum, row) => sum + row.weight * row.duration * row.curve.short, 0);
+    const longDuration = rows.reduce((sum, row) => sum + row.weight * row.duration * row.curve.long, 0);
+    const impact = rows.reduce((sum, row) => sum + row.selectedImpact, 0);
+    const driver = [...rows].sort((a, b) => Math.abs(b.selectedImpact) - Math.abs(a.selectedImpact))[0];
+
+    setText("#fi-rate-duration", `${rateDuration.toFixed(2)} years`);
+    setText("#fi-rate-impact", fixedSignedPercent(-rateDuration * 0.01));
+    setText("#fi-credit-duration", `${creditDuration.toFixed(2)} years`);
+    setText("#fi-credit-impact", fixedSignedPercent(-creditDuration * 0.01));
+    setText("#fi-fx-exposure", `${(usdExposure * 100).toFixed(1)}%`);
+    setText("#fi-fx-base-impact", fixedSignedPercent(usdExposure * 0.05));
+    setText("#fi-curve-buckets", `${shortDuration.toFixed(2)} / ${longDuration.toFixed(2)} years`);
+    setText("#fi-fx-scenario-label", scenario.label);
+    setText("#fi-fx-impact", fixedSignedPercent(impact));
+    setText("#fi-fx-driver", driver && Math.abs(driver.selectedImpact) > 1e-12
+      ? `Largest contributor: ${driver.ticker} · ${fixedSignedPercent(driver.selectedImpact)}`
+      : "No active sensitivity");
+
+    table.innerHTML = rows.map((row) => {
+      const tone = row.selectedImpact > 1e-12 ? "is-positive" : row.selectedImpact < -1e-12 ? "is-negative" : "";
+      return `
+        <tr>
+          <td><strong>${row.ticker}</strong><small>${results.ticker_labels?.[row.ticker] || ""}</small></td>
+          <td>${format(row.weight, "percent")}</td>
+          <td>${portfolioBps(-row.weight * row.duration * 0.0001)}</td>
+          <td>${portfolioBps(-row.weight * row.spreadDuration * 0.0001)}</td>
+          <td>${(row.weight * row.fxExposure * 100).toFixed(1)}%</td>
+          <td class="${tone}">${fixedSignedPercent(row.selectedImpact)}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function initializeFixedIncomeFxAnalytics() {
+    const select = document.querySelector("#fi-fx-scenario");
+    if (!select) return;
+    select.addEventListener("change", renderFixedIncomeFxAnalytics);
+    renderFixedIncomeFxAnalytics();
+  }
+
   async function loadDataContract() {
     const status = document.querySelector("#contract-status");
     const healthStatus = document.querySelector("#data-health-status");
@@ -2549,6 +2647,7 @@
 
   renderPrimitiveResults();
   renderStaticModules();
+  initializeFixedIncomeFxAnalytics();
   initializeAllocationBuilder();
   initializeRebalanceTicket();
   initializeInsuranceConstraints();

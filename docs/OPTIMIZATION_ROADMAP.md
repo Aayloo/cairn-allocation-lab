@@ -25,8 +25,8 @@ and product reliability rather than adding more top-level pages.
 | Complete | Saved model portfolios | Keep policy, current and challenger portfolios with versioned names |
 | Complete | Rebalance ticket | Turn a valid draft into an inspectable trade instruction sheet |
 | Complete | Insurance constraint layer | Add duration gaps, liquidity floors and capital-style constraints |
-| Next | Fixed-income and FX analytics | Expose curve, duration, credit-spread and currency sensitivities |
-| Planned | Manager research screening | Compare public fund proxies on process, risk, drawdown and consistency |
+| Complete | Fixed-income and FX analytics | Expose curve, duration, credit-spread and currency sensitivities |
+| Next | Manager research screening | Compare public fund proxies on process, risk, drawdown and consistency |
 | Planned | Holdings-based Brinson attribution | Separate allocation and selection when holdings are available |
 | Planned | Factor exposure decomposition | Add transparent equity, rates, credit and FX factor lenses |
 | Planned | Walk-forward validation lab | Replace one full-sample demonstration with rolling out-of-sample evidence |
