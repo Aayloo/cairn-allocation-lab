@@ -1050,6 +1050,79 @@
             <div class="brief-sections" id="research-brief-sections"></div>
           </article>
 
+          <article class="panel manager-screen-panel" id="manager-screen-panel" aria-labelledby="manager-screen-title">
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker">Manager research screen</span>
+                <h2 id="manager-screen-title">Screen public fund proxies before manager due diligence</h2>
+              </div>
+              <span class="signal-chip signal-chip--neutral" id="manager-screen-summary">Calculating</span>
+            </div>
+            <p class="panel-copy panel-copy--small">
+              Compare the eight passive ETFs on risk efficiency, drawdown resilience and
+              consistency. These are public proxies, not active manager track records.
+            </p>
+            <div class="manager-screen-filters">
+              <label>
+                <span>Sleeve</span>
+                <select id="screen-sleeve" data-screen-filter="sleeve">
+                  <option value="all">All sleeves</option>
+                  <option value="Equity">Equity</option>
+                  <option value="Duration & credit">Duration &amp; credit</option>
+                  <option value="Real assets">Real assets</option>
+                  <option value="Cash">Cash</option>
+                </select>
+              </label>
+              <label>
+                <span>Minimum score</span>
+                <span class="screen-input"><input id="screen-min-score" type="number" min="0" max="100" step="1" value="50" inputmode="decimal" data-screen-filter="minScore"><i>/100</i></span>
+              </label>
+              <label>
+                <span>Maximum volatility</span>
+                <span class="screen-input"><input id="screen-max-volatility" type="number" min="0" max="50" step="0.5" value="20" inputmode="decimal" data-screen-filter="maxVolatility"><i>%</i></span>
+              </label>
+              <label>
+                <span>Maximum drawdown</span>
+                <span class="screen-input"><input id="screen-max-drawdown" type="number" min="0" max="100" step="1" value="45" inputmode="decimal" data-screen-filter="maxDrawdown"><i>%</i></span>
+              </label>
+              <label>
+                <span>Positive 12m rate</span>
+                <span class="screen-input"><input id="screen-min-positive" type="number" min="0" max="100" step="1" value="60" inputmode="decimal" data-screen-filter="minPositive"><i>%</i></span>
+              </label>
+              <button class="text-action" id="reset-screen-filters" type="button">Reset screen</button>
+            </div>
+            <div class="manager-screen-metrics">
+              <div><span>Universe</span><strong id="screen-universe-count">—</strong><small>Public ETF proxies</small></div>
+              <div><span>Pass</span><strong id="screen-pass-count">—</strong><small>Meets every selected rule</small></div>
+              <div><span>Rejected</span><strong id="screen-reject-count">—</strong><small>Fails at least one rule</small></div>
+              <div><span>Data gaps</span><strong id="screen-gap-count">—</strong><small>Missing metrics in public data</small></div>
+            </div>
+            <p class="manager-screen-status" id="manager-screen-status" role="status">—</p>
+            <div class="manager-screen-table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Proxy</th>
+                    <th>Process</th>
+                    <th>Score</th>
+                    <th>CAGR</th>
+                    <th>Volatility</th>
+                    <th>Max DD</th>
+                    <th>12m positive</th>
+                    <th>10m trend</th>
+                    <th>Result</th>
+                  </tr>
+                </thead>
+                <tbody id="manager-screen-table"></tbody>
+              </table>
+            </div>
+            <details class="manager-screen-method">
+              <summary>How the score, gaps and rejection reasons work</summary>
+              <p id="manager-screen-methodology">—</p>
+              <p id="manager-screen-limitations">—</p>
+            </details>
+          </article>
+
           <div class="research-ledger-grid">
             <article class="panel research-ledger-panel">
               <div class="panel-head">

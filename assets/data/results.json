@@ -314,6 +314,180 @@
       "FX exposure is unhedged because every public proxy is USD-denominated."
     ]
   },
+  "proxy_screening": {
+    "version": "cairn-proxy-screen-v1",
+    "window_start": "2008-06-30",
+    "window_end": "2026-10-31",
+    "months": 221,
+    "methodology": "Cross-sectional 0-100 score: 35% return-to-volatility percentile, 35% drawdown-resilience percentile and 30% positive rolling 12-month rate.",
+    "limitations": [
+      "Scores are relative to this eight-proxy public universe, not an absolute manager rating.",
+      "The proxies are passive ETFs and cannot establish active manager skill.",
+      "CAGR, volatility and drawdown use HKD-translated monthly returns after the evaluation start."
+    ],
+    "assets": {
+      "SPY": {
+        "sleeve": "Equity",
+        "process": "Passive public-market ETF proxy",
+        "start": "2008-06-30",
+        "end": "2026-10-31",
+        "history_months": 221,
+        "cagr": 0.1173,
+        "annual_volatility": 0.1556,
+        "return_to_volatility": 0.7949,
+        "max_drawdown": -0.4218,
+        "positive_12m_rate": 0.8947,
+        "latest_10m_trend": 0.1465,
+        "data_gaps": [],
+        "score_components": {
+          "risk_efficiency_percentile": 0.4647,
+          "drawdown_resilience_percentile": 0.4409,
+          "consistency": 0.8947
+        },
+        "score": 58.5
+      },
+      "VEA": {
+        "sleeve": "Equity",
+        "process": "Passive public-market ETF proxy",
+        "start": "2008-06-30",
+        "end": "2026-10-31",
+        "history_months": 221,
+        "cagr": 0.0538,
+        "annual_volatility": 0.1779,
+        "return_to_volatility": 0.3856,
+        "max_drawdown": -0.4908,
+        "positive_12m_rate": 0.6746,
+        "latest_10m_trend": 0.1482,
+        "data_gaps": [],
+        "score_components": {
+          "risk_efficiency_percentile": 0.1915,
+          "drawdown_resilience_percentile": 0.3473,
+          "consistency": 0.6746
+        },
+        "score": 39.1
+      },
+      "EEM": {
+        "sleeve": "Equity",
+        "process": "Passive public-market ETF proxy",
+        "start": "2008-06-30",
+        "end": "2026-10-31",
+        "history_months": 221,
+        "cagr": 0.0337,
+        "annual_volatility": 0.2081,
+        "return_to_volatility": 0.2651,
+        "max_drawdown": -0.527,
+        "positive_12m_rate": 0.6316,
+        "latest_10m_trend": 0.1619,
+        "data_gaps": [],
+        "score_components": {
+          "risk_efficiency_percentile": 0.111,
+          "drawdown_resilience_percentile": 0.2983,
+          "consistency": 0.6316
+        },
+        "score": 33.3
+      },
+      "IEF": {
+        "sleeve": "Duration & credit",
+        "process": "Passive public-market ETF proxy",
+        "start": "2008-06-30",
+        "end": "2026-10-31",
+        "history_months": 221,
+        "cagr": 0.0274,
+        "annual_volatility": 0.0668,
+        "return_to_volatility": 0.4388,
+        "max_drawdown": -0.2245,
+        "positive_12m_rate": 0.6316,
+        "latest_10m_trend": -0.0142,
+        "data_gaps": [],
+        "score_components": {
+          "risk_efficiency_percentile": 0.227,
+          "drawdown_resilience_percentile": 0.7084,
+          "consistency": 0.6316
+        },
+        "score": 51.7
+      },
+      "LQD": {
+        "sleeve": "Duration & credit",
+        "process": "Passive public-market ETF proxy",
+        "start": "2008-06-30",
+        "end": "2026-10-31",
+        "history_months": 221,
+        "cagr": 0.0401,
+        "annual_volatility": 0.0835,
+        "return_to_volatility": 0.5138,
+        "max_drawdown": -0.2231,
+        "positive_12m_rate": 0.799,
+        "latest_10m_trend": -0.0121,
+        "data_gaps": [],
+        "score_components": {
+          "risk_efficiency_percentile": 0.2771,
+          "drawdown_resilience_percentile": 0.7103,
+          "consistency": 0.799
+        },
+        "score": 58.5
+      },
+      "GLD": {
+        "sleeve": "Real assets",
+        "process": "Passive public-market ETF proxy",
+        "start": "2008-06-30",
+        "end": "2026-10-31",
+        "history_months": 221,
+        "cagr": 0.0815,
+        "annual_volatility": 0.1742,
+        "return_to_volatility": 0.5381,
+        "max_drawdown": -0.4322,
+        "positive_12m_rate": 0.6603,
+        "latest_10m_trend": -0.0623,
+        "data_gaps": [],
+        "score_components": {
+          "risk_efficiency_percentile": 0.2933,
+          "drawdown_resilience_percentile": 0.4268,
+          "consistency": 0.6603
+        },
+        "score": 45.0
+      },
+      "DBC": {
+        "sleeve": "Real assets",
+        "process": "Passive public-market ETF proxy",
+        "start": "2008-06-30",
+        "end": "2026-10-31",
+        "history_months": 221,
+        "cagr": 0.0002,
+        "annual_volatility": 0.1903,
+        "return_to_volatility": 0.0988,
+        "max_drawdown": -0.747,
+        "positive_12m_rate": 0.5024,
+        "latest_10m_trend": 0.5206,
+        "data_gaps": [],
+        "score_components": {
+          "risk_efficiency_percentile": 0.0,
+          "drawdown_resilience_percentile": 0.0,
+          "consistency": 0.5024
+        },
+        "score": 15.1
+      },
+      "BIL": {
+        "sleeve": "Cash",
+        "process": "Passive public-market ETF proxy",
+        "start": "2008-06-30",
+        "end": "2026-10-31",
+        "history_months": 221,
+        "cagr": 0.0132,
+        "annual_volatility": 0.0082,
+        "return_to_volatility": 1.5967,
+        "max_drawdown": -0.0094,
+        "positive_12m_rate": 0.7129,
+        "latest_10m_trend": 0.0384,
+        "data_gaps": [],
+        "score_components": {
+          "risk_efficiency_percentile": 1.0,
+          "drawdown_resilience_percentile": 1.0,
+          "consistency": 0.7129
+        },
+        "score": 91.4
+      }
+    }
+  },
   "ticker_labels": {
     "SPY": "US large-cap equity",
     "VEA": "Developed ex-US equity",

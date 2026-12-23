@@ -48,6 +48,105 @@ def latest_signals(monthly_prices: pd.DataFrame, lookback: int) -> pd.Series:
     return monthly_prices[["SPY", "VEA", "EEM"]].pct_change(lookback).iloc[-1]
 
 
+PROXY_SLEEVES = {
+    "SPY": "Equity",
+    "VEA": "Equity",
+    "EEM": "Equity",
+    "IEF": "Duration & credit",
+    "LQD": "Duration & credit",
+    "GLD": "Real assets",
+    "DBC": "Real assets",
+    "BIL": "Cash",
+}
+
+
+def build_proxy_screening(
+    monthly_prices: pd.DataFrame,
+    returns: pd.DataFrame,
+    tickers: list[str],
+) -> dict:
+    """Compute transparent per-proxy research metrics from the public sample."""
+    assets: dict[str, dict] = {}
+    for ticker in tickers:
+        series = returns[ticker].dropna()
+        nav = (1 + series).cumprod()
+        volatility = float(series.std(ddof=0) * np.sqrt(12))
+        cagr = float(nav.iloc[-1] ** (12 / len(series)) - 1)
+        return_to_volatility = float((series.mean() * 12) / volatility) if volatility else None
+        max_drawdown = float((nav / nav.cummax() - 1).min())
+        rolling_12m = (nav / nav.shift(12) - 1).dropna()
+        positive_12m_rate = float((rolling_12m > 0).mean()) if len(rolling_12m) else None
+        latest_10m_trend = float(monthly_prices[ticker].pct_change(10).iloc[-1])
+        metrics = {
+            "cagr": round(cagr, 4),
+            "annual_volatility": round(volatility, 4),
+            "return_to_volatility": round(return_to_volatility, 4),
+            "max_drawdown": round(max_drawdown, 4),
+            "positive_12m_rate": round(positive_12m_rate, 4),
+            "latest_10m_trend": round(latest_10m_trend, 4),
+        }
+        assets[ticker] = {
+            "sleeve": PROXY_SLEEVES[ticker],
+            "process": "Passive public-market ETF proxy",
+            "start": str(series.index.min().date()),
+            "end": str(series.index.max().date()),
+            "history_months": int(len(series)),
+            **metrics,
+            "data_gaps": [key for key, value in metrics.items() if value is None],
+        }
+
+    return_to_vol = [asset["return_to_volatility"] for asset in assets.values()]
+    drawdowns = [asset["max_drawdown"] for asset in assets.values()]
+    rtv_span = max(return_to_vol) - min(return_to_vol)
+    drawdown_span = max(drawdowns) - min(drawdowns)
+    for asset in assets.values():
+        risk_percentile = (
+            (asset["return_to_volatility"] - min(return_to_vol)) / rtv_span
+            if rtv_span
+            else 0.0
+        )
+        drawdown_percentile = (
+            (asset["max_drawdown"] - min(drawdowns)) / drawdown_span
+            if drawdown_span
+            else 0.0
+        )
+        consistency = asset["positive_12m_rate"] or 0.0
+        components = {
+            "risk_efficiency_percentile": risk_percentile,
+            "drawdown_resilience_percentile": drawdown_percentile,
+            "consistency": consistency,
+        }
+        asset["score_components"] = {
+            key: round(value, 4) for key, value in components.items()
+        }
+        asset["score"] = round(
+            100
+            * (
+                0.35 * risk_percentile
+                + 0.35 * drawdown_percentile
+                + 0.30 * consistency
+            ),
+            1,
+        )
+
+    return {
+        "version": "cairn-proxy-screen-v1",
+        "window_start": str(returns.index.min().date()),
+        "window_end": str(returns.index.max().date()),
+        "months": int(len(returns)),
+        "methodology": (
+            "Cross-sectional 0-100 score: 35% return-to-volatility percentile, "
+            "35% drawdown-resilience percentile and 30% positive rolling 12-month rate."
+        ),
+        "limitations": [
+            "Scores are relative to this eight-proxy public universe, not an absolute manager rating.",
+            "The proxies are passive ETFs and cannot establish active manager skill.",
+            "CAGR, volatility and drawdown use HKD-translated monthly returns after the evaluation start.",
+        ],
+        "assets": assets,
+    }
+
+
 def main() -> None:
     config = json.loads((ROOT / "configs" / "policy_v1.json").read_text(encoding="utf-8"))
     ledger = json.loads(
@@ -119,6 +218,7 @@ def main() -> None:
 
     yearly_returns = yearly_strategy_returns["L1 TAA"]
     signals = latest_signals(monthly, int(config["trend_lookback_months"])).round(4)
+    proxy_screening = build_proxy_screening(monthly, returns, tickers)
 
     image_dir = ROOT / "assets" / "img"
     image_dir.mkdir(parents=True, exist_ok=True)
@@ -177,6 +277,7 @@ def main() -> None:
         "yearly_returns": yearly_returns,
         "yearly_returns_by_strategy": yearly_strategy_returns,
         "scenario_model": scenario_model,
+        "proxy_screening": proxy_screening,
         "ticker_labels": config["tickers"],
         "notes": {
             "return_basis": "Adjusted-close total return, translated from USD to HKD without hedging.",

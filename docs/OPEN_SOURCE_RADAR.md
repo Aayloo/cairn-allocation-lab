@@ -255,3 +255,28 @@ public `LICENSE.TXT` includes BSD-style redistribution terms. This review used
 only repository structure, README and release metadata; no QuantLib code, data
 or visual assets were copied or bundled. Cairn does not imply QuantLib-grade
 curve bootstrapping or instrument pricing.
+
+## 2026-12-23
+
+| Source | Observed pattern | Decision | Cairn application |
+| --- | --- | --- | --- |
+| `simonlin1212/Vibe-Research` | Release `2.2.8`, published 2026-11-28 under MIT, documents a candidate-pool screen that checks each candidate against explicit conditions and records satisfied, not satisfied or missing data with the observed value instead of hiding gaps | Adapt | Add a Research-workspace public-proxy screen with editable sleeve, score, volatility, drawdown and consistency thresholds; show every metric, data gap, relative score and explicit rejection reason without implying active-manager due diligence |
+
+### Accepted local change
+
+- Computed per-proxy CAGR, volatility, return-to-volatility, maximum drawdown,
+  positive rolling 12-month rate and latest 10-month trend from the public
+  HKD-translated monthly sample.
+- Added a transparent cross-sectional 0–100 score built from risk efficiency,
+  drawdown resilience and consistency.
+- Added editable sleeve and threshold filters with local persistence and reset.
+- Added Pass, Rejected and Review outcomes with the exact failed thresholds and
+  visible missing-data gaps.
+- Labeled the eight passive ETFs as public proxies rather than active-manager
+  records.
+
+### Reuse boundary
+
+The repository is MIT-licensed. This review used only the public README and
+release notes; no source code, data or visual assets were copied. Cairn’s
+scoring method and rejection logic are implemented locally.

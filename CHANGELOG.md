@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-23 — Manager research screening
+
+- Added a Research-workspace screen for the public ETF proxies with CAGR,
+  volatility, return-to-volatility, maximum drawdown, positive 12-month rate,
+  latest 10-month trend and a transparent relative 0–100 score.
+- Added editable sleeve, score, volatility, drawdown and consistency thresholds
+  with local persistence and reset.
+- Added explicit Pass, Rejected and Review outcomes, failed-threshold reasons and
+  missing-data gaps.
+- Kept the scope boundary explicit: passive public proxies are not active-manager
+  track records and scores are relative to this eight-asset universe.
+- Reviewed Vibe-Research’s explicit condition-and-gap screening pattern without
+  copying source or data.
+
 ## 2026-12-22 — Fixed-income and FX analytics
 
 - Added a Risk-workspace lens with parallel-rate, bear-steepener, bull-flattener,

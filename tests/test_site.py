@@ -354,4 +354,28 @@ def test_fixed_income_and_fx_analytics_expose_curve_credit_and_currency_sensitiv
     assert "lballabio/QuantLib" in radar
     assert "v1.44.1" in radar
     assert "| Complete | Fixed-income and FX analytics |" in optimization
-    assert "| Next | Manager research screening |" in optimization
+    assert "| Complete | Manager research screening |" in optimization
+
+
+def test_manager_research_screen_exposes_scores_gaps_and_rejection_reasons():
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    script = (ROOT / "assets" / "js" / "cairn.js").read_text(encoding="utf-8")
+    radar = (ROOT / "docs" / "OPEN_SOURCE_RADAR.md").read_text(encoding="utf-8")
+    optimization = (ROOT / "docs" / "OPTIMIZATION_ROADMAP.md").read_text(encoding="utf-8")
+    assert 'id="manager-screen-panel"' in html
+    assert 'id="screen-sleeve"' in html
+    assert 'id="screen-min-score"' in html
+    assert 'id="screen-max-volatility"' in html
+    assert 'id="screen-max-drawdown"' in html
+    assert 'id="screen-min-positive"' in html
+    assert 'id="screen-pass-count"' in html
+    assert 'id="screen-reject-count"' in html
+    assert 'id="manager-screen-table"' in html
+    assert "not active manager track records" in " ".join(html.split())
+    assert "function renderManagerResearchScreen" in script
+    assert "Missing: ${gaps.join" in script
+    assert "Score ${Number(asset.score).toFixed(1)}" in script
+    assert "simonlin1212/Vibe-Research" in radar
+    assert "2.2.8" in radar
+    assert "| Complete | Manager research screening |" in optimization
+    assert "| Next | Holdings-based Brinson attribution |" in optimization

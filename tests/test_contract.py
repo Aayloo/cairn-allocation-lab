@@ -13,6 +13,12 @@ def test_public_results_satisfy_contract():
     results = json.loads((ROOT / "assets" / "data" / "results.json").read_text(encoding="utf-8"))
     validate_results(results)
     assert results["contract_version"] == CONTRACT_VERSION
+    screening = results["proxy_screening"]
+    assert screening["version"] == "cairn-proxy-screen-v1"
+    assert len(screening["assets"]) == 8
+    assert screening["assets"]["SPY"]["score"] == 58.5
+    assert screening["assets"]["BIL"]["score"] == 91.4
+    assert all(0 <= asset["score"] <= 100 for asset in screening["assets"].values())
 
 
 def test_contract_hashes_reconcile_to_tracked_artifacts():

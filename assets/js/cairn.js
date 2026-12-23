@@ -55,6 +55,7 @@
   const ledgerFilterStorageKey = "cairn-ledger-filter-v1";
   const savedPortfolioStorageKey = "cairn-saved-portfolios-v1";
   const insuranceAssumptionsStorageKey = "cairn-insurance-assumptions-v1";
+  const managerScreenStorageKey = "cairn-manager-screen-v1";
   const workspaceStateKeys = [
     allocationStorageKey,
     chartRangeStorageKey,
@@ -62,6 +63,7 @@
     ledgerFilterStorageKey,
     savedPortfolioStorageKey,
     insuranceAssumptionsStorageKey,
+    managerScreenStorageKey,
   ];
 
   function readWorkspaceState(key) {
@@ -108,6 +110,7 @@
     { title: "Open fixed-income and FX lens", detail: "Inspect rate, curve, credit and USD sensitivities", icon: "risk", action: { type: "element", target: "risk", selector: "#fi-fx-analytics" }, shortcut: "FI/FX" },
     { title: "Explain performance", detail: "Return contribution and calendar years", icon: "attribution", target: "attribution", shortcut: "G P" },
     { title: "Read research thesis", detail: "Decision record, falsification conditions and roadmap", icon: "research", target: "research", shortcut: "G S" },
+    { title: "Open manager research screen", detail: "Screen public ETF proxies on risk, drawdown and consistency", icon: "research", action: { type: "element", target: "research", selector: "#manager-screen-panel" }, shortcut: "SCREEN" },
     { title: "Audit the evidence", detail: "Data lineage, tests and downloads", icon: "evidence", target: "evidence", shortcut: "G E" },
     { title: "Open insurance constraints", detail: "Inspect duration gap, liquidity floor and risk-capital proxy", icon: "risk", action: { type: "element", target: "allocation", selector: "#insurance-constraint-layer" }, shortcut: "AAL" },
     { title: "Open rebalance ticket", detail: "Inspect weight changes, turnover and estimated cost", icon: "attribution", action: { type: "element", target: "allocation", selector: "#rebalance-ticket-panel" }, shortcut: "TICKET" },
@@ -1629,6 +1632,165 @@
     }
   }
 
+  const defaultManagerScreenFilters = Object.freeze({
+    sleeve: "all",
+    minScore: 50,
+    maxVolatility: 20,
+    maxDrawdown: 45,
+    minPositive: 60,
+  });
+  const managerScreenLimits = {
+    minScore: [0, 100],
+    maxVolatility: [0, 50],
+    maxDrawdown: [0, 100],
+    minPositive: [0, 100],
+  };
+  const validScreeningSleeves = new Set(["all", "Equity", "Duration & credit", "Real assets", "Cash"]);
+  let managerScreenFilters = { ...defaultManagerScreenFilters };
+
+  function normalizeScreenNumber(key, value) {
+    const [minimum, maximum] = managerScreenLimits[key];
+    const numeric = Number(value);
+    if (!Number.isFinite(numeric)) return defaultManagerScreenFilters[key];
+    return Math.max(minimum, Math.min(maximum, numeric));
+  }
+
+  function loadManagerScreenFilters() {
+    try {
+      const stored = JSON.parse(readWorkspaceState(managerScreenStorageKey) || "null");
+      if (!stored || typeof stored !== "object") return { ...defaultManagerScreenFilters };
+      return {
+        sleeve: validScreeningSleeves.has(stored.sleeve) ? stored.sleeve : defaultManagerScreenFilters.sleeve,
+        ...Object.fromEntries(Object.keys(managerScreenLimits).map((key) => [
+          key,
+          normalizeScreenNumber(key, stored[key] ?? defaultManagerScreenFilters[key]),
+        ])),
+      };
+    } catch {
+      return { ...defaultManagerScreenFilters };
+    }
+  }
+
+  function persistManagerScreenFilters() {
+    writeWorkspaceState(managerScreenStorageKey, JSON.stringify(managerScreenFilters));
+  }
+
+  function syncManagerScreenControls() {
+    document.querySelectorAll("[data-screen-filter]").forEach((input) => {
+      input.value = String(managerScreenFilters[input.dataset.screenFilter]);
+    });
+  }
+
+  function renderManagerResearchScreen() {
+    const table = document.querySelector("#manager-screen-table");
+    if (!table) return;
+    const screening = results.proxy_screening;
+    const selection = document.querySelector("#manager-screen-summary");
+    if (!screening?.assets) {
+      table.innerHTML = '<tr><td colspan="9">Proxy-screening results are unavailable.</td></tr>';
+      setText("#manager-screen-summary", "Unavailable");
+      setText("#manager-screen-status", "The public proxy-screening result could not be loaded.");
+      return;
+    }
+    const candidates = Object.entries(screening.assets)
+      .filter(([, asset]) => managerScreenFilters.sleeve === "all" || asset.sleeve === managerScreenFilters.sleeve)
+      .map(([ticker, asset]) => {
+        const gaps = Array.isArray(asset.data_gaps) ? [...asset.data_gaps] : [];
+        const reasons = [];
+        if (gaps.length) reasons.push(`Missing: ${gaps.join(", ")}`);
+        if (Number(asset.score) + 1e-9 < managerScreenFilters.minScore) {
+          reasons.push(`Score ${Number(asset.score).toFixed(1)} < ${managerScreenFilters.minScore}`);
+        }
+        if (Number(asset.annual_volatility) * 100 > managerScreenFilters.maxVolatility + 1e-9) {
+          reasons.push(`Volatility ${(Number(asset.annual_volatility) * 100).toFixed(1)}% > ${managerScreenFilters.maxVolatility.toFixed(1)}%`);
+        }
+        if (Math.abs(Number(asset.max_drawdown)) * 100 > managerScreenFilters.maxDrawdown + 1e-9) {
+          reasons.push(`Drawdown ${(Math.abs(Number(asset.max_drawdown)) * 100).toFixed(1)}% > ${managerScreenFilters.maxDrawdown.toFixed(1)}%`);
+        }
+        if (Number(asset.positive_12m_rate) * 100 + 1e-9 < managerScreenFilters.minPositive) {
+          reasons.push(`12m positive ${(Number(asset.positive_12m_rate) * 100).toFixed(1)}% < ${managerScreenFilters.minPositive.toFixed(1)}%`);
+        }
+        return {
+          ticker,
+          ...asset,
+          gaps,
+          reasons,
+          result: gaps.length ? "Review" : reasons.length ? "Rejected" : "Pass",
+        };
+      })
+      .sort((left, right) => Number(right.score) - Number(left.score));
+    const passed = candidates.filter((asset) => asset.result === "Pass").length;
+    const rejected = candidates.filter((asset) => asset.result === "Rejected").length;
+    const review = candidates.filter((asset) => asset.result === "Review").length;
+    const gapCount = candidates.filter((asset) => asset.gaps.length).length;
+
+    setText("#screen-universe-count", String(candidates.length));
+    setText("#screen-pass-count", String(passed));
+    setText("#screen-reject-count", String(rejected));
+    setText("#screen-gap-count", String(gapCount));
+    const summary = `${passed} pass · ${rejected} rejected${review ? ` · ${review} review` : ""}`;
+    setText("#manager-screen-summary", candidates.length ? summary : "No candidates");
+    if (selection) {
+      selection.classList.remove("signal-chip--neutral", "signal-chip--pending", "signal-chip--positive", "signal-chip--error");
+      selection.classList.add(review ? "signal-chip--pending" : passed ? "signal-chip--positive" : "signal-chip--error");
+    }
+    setText("#manager-screen-status", candidates.length
+      ? `${passed} of ${candidates.length} public proxies pass every selected rule; ${rejected} are rejected and ${review} require data review.`
+      : "This sleeve contains no proxies in the current public universe.");
+    setText("#manager-screen-methodology", screening.methodology);
+    setText("#manager-screen-limitations", `Limitations: ${(screening.limitations || []).join(" ")}`);
+
+    table.innerHTML = candidates.map((asset) => {
+      const trend = Number(asset.latest_10m_trend);
+      const trendTone = trend > 0 ? "is-positive" : trend < 0 ? "is-negative" : "";
+      const resultClass = asset.result === "Pass" ? "is-pass" : asset.result === "Review" ? "is-review" : "is-reject";
+      return `
+        <tr>
+          <td><strong>${asset.ticker}</strong><small>${results.ticker_labels?.[asset.ticker] || ""}</small></td>
+          <td><strong>Passive ETF proxy</strong><small>${asset.sleeve}</small></td>
+          <td><strong>${Number(asset.score).toFixed(1)}</strong><small>of 100</small></td>
+          <td>${format(asset.cagr, "percent")}</td>
+          <td>${format(asset.annual_volatility, "percent")}</td>
+          <td>${format(asset.max_drawdown, "percent")}</td>
+          <td>${format(asset.positive_12m_rate, "percent")}</td>
+          <td class="${trendTone}">${signedPercent(trend)}</td>
+          <td><span class="screen-result ${resultClass}">${asset.result}</span><small>${asset.reasons.length ? asset.reasons.join("; ") : "Meets all thresholds"}</small></td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function initializeManagerResearchScreen() {
+    const panel = document.querySelector("#manager-screen-panel");
+    if (!panel) return;
+    managerScreenFilters = loadManagerScreenFilters();
+    syncManagerScreenControls();
+    panel.querySelectorAll("[data-screen-filter]").forEach((input) => {
+      const update = (syncControls) => {
+        const key = input.dataset.screenFilter;
+        if (key === "sleeve") {
+          managerScreenFilters[key] = validScreeningSleeves.has(input.value) ? input.value : "all";
+        } else {
+          if (input.value.trim() === "") return;
+          managerScreenFilters[key] = normalizeScreenNumber(key, input.value);
+        }
+        persistManagerScreenFilters();
+        renderManagerResearchScreen();
+        if (syncControls) syncManagerScreenControls();
+      };
+      input.addEventListener("input", () => update(false));
+      input.addEventListener("change", () => update(true));
+    });
+    document.querySelector("#reset-screen-filters")?.addEventListener("click", () => {
+      managerScreenFilters = { ...defaultManagerScreenFilters };
+      persistManagerScreenFilters();
+      syncManagerScreenControls();
+      renderManagerResearchScreen();
+      showToast("Manager research screen reset.");
+    });
+    renderManagerResearchScreen();
+  }
+
   const scenarioPresets = {
     baseline: { equity: 0, rate: 0, credit: 0, fx: 0 },
     rates: { equity: 0, rate: 100, credit: 0, fx: 0 },
@@ -2648,6 +2810,7 @@
   renderPrimitiveResults();
   renderStaticModules();
   initializeFixedIncomeFxAnalytics();
+  initializeManagerResearchScreen();
   initializeAllocationBuilder();
   initializeRebalanceTicket();
   initializeInsuranceConstraints();

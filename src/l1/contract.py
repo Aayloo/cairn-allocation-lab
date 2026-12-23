@@ -129,6 +129,34 @@ def validate_results(results: dict[str, Any]) -> None:
     if set(scenario.get("assets", {})) != set(weights):
         raise ValueError("Scenario assumptions must cover the portfolio universe.")
 
+    screening = results.get("proxy_screening")
+    if screening is not None:
+        if not isinstance(screening, dict) or screening.get("version") != "cairn-proxy-screen-v1":
+            raise ValueError("Proxy screening model is missing or uses an unexpected version.")
+        screening_assets = screening.get("assets")
+        if not isinstance(screening_assets, dict) or set(screening_assets) != set(weights):
+            raise ValueError("Proxy screening must cover the portfolio universe.")
+        for ticker, asset in screening_assets.items():
+            required_screening = {
+                "sleeve",
+                "process",
+                "cagr",
+                "annual_volatility",
+                "return_to_volatility",
+                "max_drawdown",
+                "positive_12m_rate",
+                "latest_10m_trend",
+                "history_months",
+                "score",
+                "data_gaps",
+            }
+            if required_screening - set(asset):
+                raise ValueError(f"{ticker} is missing proxy-screening fields.")
+            if not 0 <= float(asset["score"]) <= 100:
+                raise ValueError(f"{ticker} proxy score is outside 0-100.")
+            if not isinstance(asset["data_gaps"], list):
+                raise ValueError(f"{ticker} proxy data gaps must be a list.")
+
 
 def write_artifact_contract(
     path: str | Path,

@@ -87,6 +87,39 @@
         "assets",
         "limitations"
       ]
+    },
+    "proxy_screening": {
+      "type": "object",
+      "required": [
+        "version",
+        "window_start",
+        "window_end",
+        "months",
+        "methodology",
+        "limitations",
+        "assets"
+      ],
+      "properties": {
+        "assets": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "sleeve",
+              "process",
+              "cagr",
+              "annual_volatility",
+              "return_to_volatility",
+              "max_drawdown",
+              "positive_12m_rate",
+              "latest_10m_trend",
+              "history_months",
+              "score",
+              "data_gaps"
+            ]
+          }
+        }
+      }
     }
   }
 }

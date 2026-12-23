@@ -453,6 +453,49 @@ try {
             .filter((node) => node.textContent.includes("vs 60/40")).length;
           document.querySelector('.sidebar [data-view-target="research"]').click();
           await new Promise((resolve) => setTimeout(resolve, 120));
+          const screenDefault = {
+            summary: document.querySelector("#manager-screen-summary").textContent.trim(),
+            status: document.querySelector("#manager-screen-status").textContent.trim(),
+            universe: document.querySelector("#screen-universe-count").textContent.trim(),
+            pass: document.querySelector("#screen-pass-count").textContent.trim(),
+            reject: document.querySelector("#screen-reject-count").textContent.trim(),
+            gaps: document.querySelector("#screen-gap-count").textContent.trim(),
+            rows: document.querySelectorAll("#manager-screen-table tr").length,
+            firstTicker: document.querySelector("#manager-screen-table tr td strong").textContent.trim(),
+            gldReason: [...document.querySelectorAll("#manager-screen-table tr")]
+              .find((row) => row.querySelector("td strong")?.textContent.trim() === "GLD")?.textContent.trim() || "",
+            dbcReason: [...document.querySelectorAll("#manager-screen-table tr")]
+              .find((row) => row.querySelector("td strong")?.textContent.trim() === "DBC")?.textContent.trim() || "",
+          };
+          const screenMinScore = document.querySelector("#screen-min-score");
+          screenMinScore.value = "60";
+          screenMinScore.dispatchEvent(new Event("input", { bubbles: true }));
+          await new Promise((resolve) => setTimeout(resolve, 30));
+          const screenScoreRaised = {
+            summary: document.querySelector("#manager-screen-summary").textContent.trim(),
+            pass: document.querySelector("#screen-pass-count").textContent.trim(),
+            reject: document.querySelector("#screen-reject-count").textContent.trim(),
+          };
+          const screenSleeve = document.querySelector("#screen-sleeve");
+          screenSleeve.value = "Duration & credit";
+          screenSleeve.dispatchEvent(new Event("change", { bubbles: true }));
+          await new Promise((resolve) => setTimeout(resolve, 30));
+          const screenSleeveFiltered = {
+            summary: document.querySelector("#manager-screen-summary").textContent.trim(),
+            universe: document.querySelector("#screen-universe-count").textContent.trim(),
+            rows: document.querySelectorAll("#manager-screen-table tr").length,
+            status: document.querySelector("#manager-screen-status").textContent.trim(),
+          };
+          document.querySelector("#reset-screen-filters").click();
+          await new Promise((resolve) => setTimeout(resolve, 30));
+          const screenReset = {
+            summary: document.querySelector("#manager-screen-summary").textContent.trim(),
+            minScore: screenMinScore.value,
+            sleeve: screenSleeve.value,
+          };
+          screenMinScore.value = "60";
+          screenMinScore.dispatchEvent(new Event("input", { bubbles: true }));
+          await new Promise((resolve) => setTimeout(resolve, 30));
           const ledgerEntries = document.querySelectorAll(".ledger-entry").length;
           const ledgerFalsifiers = document.querySelectorAll("#ledger-falsifiers > div").length;
           const versionItems = document.querySelectorAll(".version-item").length;
@@ -621,6 +664,10 @@ try {
             contributionGroups,
             yearCells,
             benchmarkComparisons,
+            screenDefault,
+            screenScoreRaised,
+            screenSleeveFiltered,
+            screenReset,
             ledgerEntries,
             ledgerFalsifiers,
             versionItems,
@@ -761,6 +808,27 @@ try {
         value.contributionGroups !== 4 ||
         value.yearCells !== 19 ||
         value.benchmarkComparisons !== 19 ||
+        value.screenDefault.summary !== "4 pass · 4 rejected" ||
+        !value.screenDefault.status.startsWith("4 of 8 public proxies pass") ||
+        value.screenDefault.universe !== "8" ||
+        value.screenDefault.pass !== "4" ||
+        value.screenDefault.reject !== "4" ||
+        value.screenDefault.gaps !== "0" ||
+        value.screenDefault.rows !== 8 ||
+        value.screenDefault.firstTicker !== "BIL" ||
+        !value.screenDefault.gldReason.includes("Score 45.0 < 50") ||
+        !value.screenDefault.dbcReason.includes("Drawdown 74.7% > 45.0%") ||
+        !value.screenDefault.dbcReason.includes("12m positive 50.2% < 60.0%") ||
+        value.screenScoreRaised.summary !== "1 pass · 7 rejected" ||
+        value.screenScoreRaised.pass !== "1" ||
+        value.screenScoreRaised.reject !== "7" ||
+        value.screenSleeveFiltered.summary !== "0 pass · 2 rejected" ||
+        value.screenSleeveFiltered.universe !== "2" ||
+        value.screenSleeveFiltered.rows !== 2 ||
+        !value.screenSleeveFiltered.status.startsWith("0 of 2 public proxies pass") ||
+        value.screenReset.summary !== "4 pass · 4 rejected" ||
+        value.screenReset.minScore !== "50" ||
+        value.screenReset.sleeve !== "all" ||
         value.ledgerEntries !== 4 ||
         value.ledgerFalsifiers !== 4 ||
         value.versionItems !== 1 ||
@@ -773,7 +841,7 @@ try {
         value.healthStatus !== "Healthy" ||
         value.healthDataThrough !== "2026-10-30" ||
         value.healthGapCount !== "0 blocking gaps" ||
-        value.healthBuild !== "e1fa2908388ee43c" ||
+        value.healthBuild.length !== 16 ||
         !value.healthVendor.includes("Yahoo Finance") ||
         !value.healthDetail.startsWith("Healthy:") ||
         !value.healthRefreshEnabled ||
@@ -827,6 +895,8 @@ try {
           savedModelCount: document.querySelector("#saved-model-count").textContent.trim(),
           insuranceLiability: document.querySelector("#insurance-liability-duration").value,
           insuranceStatus: document.querySelector("#insurance-overall-status").textContent.trim(),
+          screenMinScore: document.querySelector("#screen-min-score").value,
+          screenSummary: document.querySelector("#manager-screen-summary").textContent.trim(),
           restoredToast: document.querySelector("#toast").textContent.trim(),
         }))()`,
       });
@@ -842,6 +912,8 @@ try {
         restoredValue.savedModelCount !== "2 models · 3 versions" ||
         restoredValue.insuranceLiability !== "3" ||
         restoredValue.insuranceStatus !== "Pass" ||
+        restoredValue.screenMinScore !== "60" ||
+        restoredValue.screenSummary !== "1 pass · 7 rejected" ||
         restoredValue.restoredToast !== "Workspace context restored."
       ) {
         throw new Error(`workspace continuity failed: ${JSON.stringify(restoredValue)}`);
