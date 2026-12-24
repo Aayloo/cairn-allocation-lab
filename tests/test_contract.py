@@ -19,6 +19,17 @@ def test_public_results_satisfy_contract():
     assert screening["assets"]["SPY"]["score"] == 58.5
     assert screening["assets"]["BIL"]["score"] == 91.4
     assert all(0 <= asset["score"] <= 100 for asset in screening["assets"].values())
+    brinson = results["holdings_brinson"]
+    assert brinson["version"] == "cairn-brinson-v1"
+    assert brinson["months"] == 221
+    assert brinson["totals"]["active_return"] == -0.002098
+    assert brinson["totals"]["reconciliation_error"] == 0.0
+    assert abs(
+        brinson["totals"]["allocation"]
+        + brinson["totals"]["selection"]
+        + brinson["totals"]["interaction"]
+        - brinson["totals"]["active_return"]
+    ) < 2e-6
 
 
 def test_contract_hashes_reconcile_to_tracked_artifacts():

@@ -451,6 +451,36 @@ try {
           const yearCells = document.querySelectorAll("#year-heatmap .heat-cell").length;
           const benchmarkComparisons = [...document.querySelectorAll("#year-heatmap small")]
             .filter((node) => node.textContent.includes("vs 60/40")).length;
+          const readBrinson = () => ({
+            status: document.querySelector("#brinson-status").textContent.trim(),
+            allocation: document.querySelector("#brinson-allocation").textContent.trim(),
+            selection: document.querySelector("#brinson-selection").textContent.trim(),
+            interaction: document.querySelector("#brinson-interaction").textContent.trim(),
+            active: document.querySelector("#brinson-active").textContent.trim(),
+            message: document.querySelector("#brinson-message").textContent.trim(),
+            portfolioTotal: document.querySelector("#brinson-portfolio-total").textContent.trim(),
+            benchmarkTotal: document.querySelector("#brinson-benchmark-total").textContent.trim(),
+            holdingRows: document.querySelectorAll("#brinson-holdings tr").length,
+            resultRows: document.querySelectorAll("#brinson-results tr").length,
+          });
+          const brinsonDefault = readBrinson();
+          const brinsonInput = (book, ticker, value) => {
+            const input = document.querySelector('[data-brinson-book="' + book + '"][data-brinson-ticker="' + ticker + '"]');
+            input.value = String(value);
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          };
+          brinsonInput("portfolio", "SPY", 21.11);
+          await new Promise((resolve) => setTimeout(resolve, 30));
+          const brinsonInvalid = readBrinson();
+          document.querySelector("#reset-brinson-holdings").click();
+          await new Promise((resolve) => setTimeout(resolve, 30));
+          brinsonInput("portfolio", "SPY", 30);
+          brinsonInput("portfolio", "IEF", 10.54);
+          await new Promise((resolve) => setTimeout(resolve, 30));
+          const brinsonModified = readBrinson();
+          document.querySelector("#reset-brinson-holdings").click();
+          await new Promise((resolve) => setTimeout(resolve, 30));
+          const brinsonReset = readBrinson();
           document.querySelector('.sidebar [data-view-target="research"]').click();
           await new Promise((resolve) => setTimeout(resolve, 120));
           const screenDefault = {
@@ -664,6 +694,10 @@ try {
             contributionGroups,
             yearCells,
             benchmarkComparisons,
+            brinsonDefault,
+            brinsonInvalid,
+            brinsonModified,
+            brinsonReset,
             screenDefault,
             screenScoreRaised,
             screenSleeveFiltered,
@@ -808,6 +842,26 @@ try {
         value.contributionGroups !== 4 ||
         value.yearCells !== 19 ||
         value.benchmarkComparisons !== 19 ||
+        value.brinsonDefault.status !== "Identity closed" ||
+        value.brinsonDefault.allocation !== "-0.22%" ||
+        value.brinsonDefault.selection !== "-0.13%" ||
+        value.brinsonDefault.interaction !== "+0.14%" ||
+        value.brinsonDefault.active !== "-0.21%" ||
+        !value.brinsonDefault.message.includes("Identity error 0.000000%") ||
+        value.brinsonDefault.portfolioTotal !== "100.00%" ||
+        value.brinsonDefault.benchmarkTotal !== "100.00%" ||
+        value.brinsonDefault.holdingRows !== 8 ||
+        value.brinsonDefault.resultRows !== 4 ||
+        value.brinsonInvalid.status !== "Review holdings" ||
+        value.brinsonInvalid.active !== "—" ||
+        !value.brinsonInvalid.message.includes("portfolio 101.00%") ||
+        value.brinsonModified.status !== "Identity closed" ||
+        value.brinsonModified.active === value.brinsonDefault.active ||
+        !value.brinsonModified.message.includes("Identity error 0.000000%") ||
+        value.brinsonModified.portfolioTotal !== "100.00%" ||
+        value.brinsonModified.resultRows !== 4 ||
+        value.brinsonReset.status !== "Identity closed" ||
+        value.brinsonReset.active !== "-0.21%" ||
         value.screenDefault.summary !== "4 pass · 4 rejected" ||
         !value.screenDefault.status.startsWith("4 of 8 public proxies pass") ||
         value.screenDefault.universe !== "8" ||

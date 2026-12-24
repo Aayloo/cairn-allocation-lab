@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-24 — Holdings-based Brinson attribution
+
+- Added an editable eight-proxy holdings snapshot for portfolio and benchmark
+  weights across four sleeves.
+- Added allocation, selection, interaction and active-effect reconciliation
+  against full-sample mean monthly proxy returns.
+- Added explicit weight-total and non-negative validation plus reset to the
+  current public paper portfolio and 60/40 proxy.
+- Kept holdings edits session-only and labeled the view as single-period
+  arithmetic rather than linked multi-period attribution.
+- Reviewed QuantStats’ period definitions and correction-focused release notes
+  without copying source, data or visual assets.
+
 ## 2026-12-23 — Manager research screening
 
 - Added a Research-workspace screen for the public ETF proxies with CAGR,

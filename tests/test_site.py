@@ -378,4 +378,27 @@ def test_manager_research_screen_exposes_scores_gaps_and_rejection_reasons():
     assert "simonlin1212/Vibe-Research" in radar
     assert "2.2.8" in radar
     assert "| Complete | Manager research screening |" in optimization
-    assert "| Next | Holdings-based Brinson attribution |" in optimization
+    assert "| Complete | Holdings-based Brinson attribution |" in optimization
+
+
+def test_holdings_brinson_reconciles_allocation_selection_and_interaction():
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    script = (ROOT / "assets" / "js" / "cairn.js").read_text(encoding="utf-8")
+    radar = (ROOT / "docs" / "OPEN_SOURCE_RADAR.md").read_text(encoding="utf-8")
+    optimization = (ROOT / "docs" / "OPTIMIZATION_ROADMAP.md").read_text(encoding="utf-8")
+    assert 'id="holdings-brinson"' in html
+    assert 'id="brinson-status"' in html
+    assert 'id="brinson-allocation"' in html
+    assert 'id="brinson-selection"' in html
+    assert 'id="brinson-interaction"' in html
+    assert 'id="brinson-active"' in html
+    assert 'id="brinson-holdings"' in html
+    assert 'id="brinson-results"' in html
+    assert "session-only" in " ".join(html.split()) or "page session" in " ".join(html.split())
+    assert "function renderBrinsonAttribution" in script
+    assert "function readBrinsonBook" in script
+    assert "Identity closed" in script
+    assert "ranaroussi/quantstats" in radar
+    assert "v0.0.86" in radar
+    assert "| Complete | Holdings-based Brinson attribution |" in optimization
+    assert "| Next | Factor exposure decomposition |" in optimization

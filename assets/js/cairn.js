@@ -109,6 +109,7 @@
     { title: "Review portfolio risk", detail: "Risk contribution and concentration", icon: "risk", target: "risk", shortcut: "G R" },
     { title: "Open fixed-income and FX lens", detail: "Inspect rate, curve, credit and USD sensitivities", icon: "risk", action: { type: "element", target: "risk", selector: "#fi-fx-analytics" }, shortcut: "FI/FX" },
     { title: "Explain performance", detail: "Return contribution and calendar years", icon: "attribution", target: "attribution", shortcut: "G P" },
+    { title: "Open holdings-based Brinson", detail: "Separate allocation, selection and interaction effects", icon: "attribution", action: { type: "element", target: "attribution", selector: "#holdings-brinson" }, shortcut: "BRINSON" },
     { title: "Read research thesis", detail: "Decision record, falsification conditions and roadmap", icon: "research", target: "research", shortcut: "G S" },
     { title: "Open manager research screen", detail: "Screen public ETF proxies on risk, drawdown and consistency", icon: "research", action: { type: "element", target: "research", selector: "#manager-screen-panel" }, shortcut: "SCREEN" },
     { title: "Audit the evidence", detail: "Data lineage, tests and downloads", icon: "evidence", target: "evidence", shortcut: "G E" },
@@ -1466,6 +1467,170 @@
     }
   }
 
+  function brinsonGroupFor(spec, ticker) {
+    return Object.entries(spec.groups || {}).find(([, members]) => members.includes(ticker))?.[0] || "Unclassified";
+  }
+
+  function setSignedTone(selector, value) {
+    const element = document.querySelector(selector);
+    if (!element) return;
+    element.textContent = fixedSignedPercent(value);
+    element.classList.toggle("is-positive", value > 1e-12);
+    element.classList.toggle("is-negative", value < -1e-12);
+  }
+
+  function renderBrinsonHoldingInputs() {
+    const container = document.querySelector("#brinson-holdings");
+    const spec = results.holdings_brinson;
+    if (!container || !spec) return;
+    container.innerHTML = Object.keys(results.policy_weights || {}).map((ticker) => {
+      const portfolio = Number(spec.default_portfolio?.[ticker] || 0) * 100;
+      const benchmark = Number(spec.default_benchmark?.[ticker] || 0) * 100;
+      return `
+        <tr>
+          <td><strong>${ticker}</strong><small>${results.ticker_labels?.[ticker] || ""}</small></td>
+          <td><span class="brinson-group">${brinsonGroupFor(spec, ticker)}</span></td>
+          <td><input type="number" min="0" max="100" step="0.01" inputmode="decimal" value="${portfolio.toFixed(2)}" aria-label="${ticker} portfolio weight percent" data-brinson-book="portfolio" data-brinson-ticker="${ticker}"></td>
+          <td><input type="number" min="0" max="100" step="0.01" inputmode="decimal" value="${benchmark.toFixed(2)}" aria-label="${ticker} benchmark weight percent" data-brinson-book="benchmark" data-brinson-ticker="${ticker}"></td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function readBrinsonBook(book, tickers) {
+    const weights = {};
+    let total = 0;
+    let valid = true;
+    tickers.forEach((ticker) => {
+      const input = document.querySelector(`[data-brinson-book="${book}"][data-brinson-ticker="${ticker}"]`);
+      const raw = input?.value.trim() || "";
+      const numeric = raw === "" ? Number.NaN : Number(raw);
+      const inputValid = Number.isFinite(numeric) && numeric >= 0;
+      if (input) input.setAttribute("aria-invalid", String(!inputValid));
+      if (!inputValid) valid = false;
+      const weight = inputValid ? numeric / 100 : 0;
+      weights[ticker] = weight;
+      total += weight;
+    });
+    if (Math.abs(total - 1) > 0.0005) valid = false;
+    return { weights, total, valid };
+  }
+
+  function renderBrinsonAttribution() {
+    const container = document.querySelector("#brinson-results");
+    const spec = results.holdings_brinson;
+    if (!container || !spec) return;
+    const tickers = Object.keys(results.policy_weights || {});
+    const portfolio = readBrinsonBook("portfolio", tickers);
+    const benchmark = readBrinsonBook("benchmark", tickers);
+    setText("#brinson-portfolio-total", `${(portfolio.total * 100).toFixed(2)}%`);
+    setText("#brinson-benchmark-total", `${(benchmark.total * 100).toFixed(2)}%`);
+    const status = document.querySelector("#brinson-status");
+    if (!portfolio.valid || !benchmark.valid) {
+      const message = `Holdings must be non-negative and each book must total 100.00%. Current totals: portfolio ${(portfolio.total * 100).toFixed(2)}%, benchmark ${(benchmark.total * 100).toFixed(2)}%.`;
+      setText("#brinson-message", message);
+      setText("#brinson-portfolio-return", "—");
+      setText("#brinson-benchmark-return", "—");
+      ["#brinson-allocation", "#brinson-selection", "#brinson-interaction", "#brinson-active"].forEach((selector) => {
+        const element = document.querySelector(selector);
+        if (element) {
+          element.textContent = "—";
+          element.classList.remove("is-positive", "is-negative");
+        }
+      });
+      container.innerHTML = '<tr><td colspan="9">Align both holdings books to 100% to calculate Brinson effects.</td></tr>';
+      if (status) {
+        status.textContent = "Review holdings";
+        status.classList.remove("signal-chip--pending", "signal-chip--positive");
+        status.classList.add("signal-chip--error");
+      }
+      return;
+    }
+    const normalizedPortfolio = Object.fromEntries(tickers.map((ticker) => [ticker, portfolio.weights[ticker] / portfolio.total]));
+    const normalizedBenchmark = Object.fromEntries(tickers.map((ticker) => [ticker, benchmark.weights[ticker] / benchmark.total]));
+    const assetReturns = spec.asset_returns || {};
+    const portfolioReturn = tickers.reduce((sum, ticker) => sum + normalizedPortfolio[ticker] * Number(assetReturns[ticker] || 0), 0);
+    const benchmarkReturn = tickers.reduce((sum, ticker) => sum + normalizedBenchmark[ticker] * Number(assetReturns[ticker] || 0), 0);
+    const activeReturn = portfolioReturn - benchmarkReturn;
+    const groups = Object.entries(spec.groups || {}).map(([group, members]) => {
+      const portfolioWeight = members.reduce((sum, ticker) => sum + normalizedPortfolio[ticker], 0);
+      const benchmarkWeight = members.reduce((sum, ticker) => sum + normalizedBenchmark[ticker], 0);
+      const portfolioGroupReturn = portfolioWeight > 1e-12
+        ? members.reduce((sum, ticker) => sum + normalizedPortfolio[ticker] * Number(assetReturns[ticker] || 0), 0) / portfolioWeight
+        : 0;
+      const benchmarkGroupReturn = benchmarkWeight > 1e-12
+        ? members.reduce((sum, ticker) => sum + normalizedBenchmark[ticker] * Number(assetReturns[ticker] || 0), 0) / benchmarkWeight
+        : 0;
+      const allocation = (portfolioWeight - benchmarkWeight) * (benchmarkGroupReturn - benchmarkReturn);
+      const selection = benchmarkWeight * (portfolioGroupReturn - benchmarkGroupReturn);
+      const interaction = (portfolioWeight - benchmarkWeight) * (portfolioGroupReturn - benchmarkGroupReturn);
+      return {
+        group,
+        portfolioWeight,
+        benchmarkWeight,
+        portfolioGroupReturn,
+        benchmarkGroupReturn,
+        allocation,
+        selection,
+        interaction,
+        total: allocation + selection + interaction,
+      };
+    });
+    const allocation = groups.reduce((sum, row) => sum + row.allocation, 0);
+    const selection = groups.reduce((sum, row) => sum + row.selection, 0);
+    const interaction = groups.reduce((sum, row) => sum + row.interaction, 0);
+    const reconciliationError = allocation + selection + interaction - activeReturn;
+    setSignedTone("#brinson-allocation", allocation);
+    setSignedTone("#brinson-selection", selection);
+    setSignedTone("#brinson-interaction", interaction);
+    setSignedTone("#brinson-active", activeReturn);
+    setText("#brinson-portfolio-return", fixedSignedPercent(portfolioReturn));
+    setText("#brinson-benchmark-return", fixedSignedPercent(benchmarkReturn));
+    setText("#brinson-message", `Reconciled: allocation + selection + interaction equals the active mean monthly return. Identity error ${(Math.abs(reconciliationError) * 100).toFixed(6)}%.`);
+    if (status) {
+      status.textContent = Math.abs(reconciliationError) < 1e-8 ? "Identity closed" : "Review identity";
+      status.classList.remove("signal-chip--pending", "signal-chip--error");
+      status.classList.add(Math.abs(reconciliationError) < 1e-8 ? "signal-chip--positive" : "signal-chip--error");
+    }
+    container.innerHTML = groups.map((row) => {
+      const totalTone = row.total > 1e-12 ? "is-positive" : row.total < -1e-12 ? "is-negative" : "";
+      return `
+        <tr>
+          <td><strong>${row.group}</strong><small>${Object.keys(assetReturns).filter((ticker) => brinsonGroupFor(spec, ticker) === row.group).join(" · ")}</small></td>
+          <td>${format(row.portfolioWeight, "percent")}</td>
+          <td>${format(row.benchmarkWeight, "percent")}</td>
+          <td>${fixedSignedPercent(row.portfolioGroupReturn)}</td>
+          <td>${fixedSignedPercent(row.benchmarkGroupReturn)}</td>
+          <td>${fixedSignedPercent(row.allocation)}</td>
+          <td>${fixedSignedPercent(row.selection)}</td>
+          <td>${fixedSignedPercent(row.interaction)}</td>
+          <td class="${totalTone}">${fixedSignedPercent(row.total)}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function initializeBrinsonAttribution() {
+    const panel = document.querySelector("#holdings-brinson");
+    const spec = results.holdings_brinson;
+    if (!panel || !spec) return;
+    renderBrinsonHoldingInputs();
+    panel.querySelectorAll("[data-brinson-book]").forEach((input) => {
+      input.addEventListener("input", renderBrinsonAttribution);
+      input.addEventListener("change", renderBrinsonAttribution);
+    });
+    document.querySelector("#reset-brinson-holdings")?.addEventListener("click", () => {
+      renderBrinsonHoldingInputs();
+      panel.querySelectorAll("[data-brinson-book]").forEach((input) => {
+        input.addEventListener("input", renderBrinsonAttribution);
+        input.addEventListener("change", renderBrinsonAttribution);
+      });
+      renderBrinsonAttribution();
+      showToast("Brinson holdings reset to public defaults.");
+    });
+    renderBrinsonAttribution();
+  }
+
   function renderStaticModules() {
     renderOverviewAllocation();
     renderOverviewRisk();
@@ -2809,6 +2974,7 @@
 
   renderPrimitiveResults();
   renderStaticModules();
+  initializeBrinsonAttribution();
   initializeFixedIncomeFxAnalytics();
   initializeManagerResearchScreen();
   initializeAllocationBuilder();

@@ -120,6 +120,24 @@
           }
         }
       }
+    },
+    "holdings_brinson": {
+      "type": "object",
+      "required": [
+        "version",
+        "basis",
+        "months",
+        "groups",
+        "asset_returns",
+        "default_portfolio",
+        "default_benchmark",
+        "portfolio_return",
+        "benchmark_return",
+        "active_return",
+        "rows",
+        "totals",
+        "limitations"
+      ]
     }
   }
 }

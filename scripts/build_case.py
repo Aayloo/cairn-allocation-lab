@@ -147,6 +147,106 @@ def build_proxy_screening(
     }
 
 
+BRINSON_GROUPS = {
+    "Equity": ["SPY", "VEA", "EEM"],
+    "Duration & credit": ["IEF", "LQD"],
+    "Real assets": ["GLD", "DBC"],
+    "Cash": ["BIL"],
+}
+
+
+def build_holdings_brinson(
+    portfolio_weights: dict[str, float],
+    benchmark_weights: dict[str, float],
+    returns: pd.DataFrame,
+    tickers: list[str],
+) -> dict:
+    """Compute single-period holdings-based Brinson effects on mean monthly returns."""
+    asset_returns = {ticker: float(returns[ticker].mean()) for ticker in tickers}
+    portfolio = {ticker: float(portfolio_weights.get(ticker, 0.0)) for ticker in tickers}
+    benchmark = {ticker: float(benchmark_weights.get(ticker, 0.0)) for ticker in tickers}
+    portfolio_return = sum(portfolio[ticker] * asset_returns[ticker] for ticker in tickers)
+    benchmark_return = sum(benchmark[ticker] * asset_returns[ticker] for ticker in tickers)
+    active_return = portfolio_return - benchmark_return
+
+    rows: dict[str, dict] = {}
+    allocation_total = 0.0
+    selection_total = 0.0
+    interaction_total = 0.0
+    for group, members in BRINSON_GROUPS.items():
+        portfolio_group_weight = sum(portfolio[ticker] for ticker in members)
+        benchmark_group_weight = sum(benchmark[ticker] for ticker in members)
+        portfolio_group_return = (
+            sum(portfolio[ticker] * asset_returns[ticker] for ticker in members)
+            / portfolio_group_weight
+            if portfolio_group_weight > 1e-12
+            else 0.0
+        )
+        benchmark_group_return = (
+            sum(benchmark[ticker] * asset_returns[ticker] for ticker in members)
+            / benchmark_group_weight
+            if benchmark_group_weight > 1e-12
+            else 0.0
+        )
+        allocation = (
+            (portfolio_group_weight - benchmark_group_weight)
+            * (benchmark_group_return - benchmark_return)
+        )
+        selection = benchmark_group_weight * (
+            portfolio_group_return - benchmark_group_return
+        )
+        interaction = (portfolio_group_weight - benchmark_group_weight) * (
+            portfolio_group_return - benchmark_group_return
+        )
+        total = allocation + selection + interaction
+        allocation_total += allocation
+        selection_total += selection
+        interaction_total += interaction
+        rows[group] = {
+            "portfolio_weight": round(portfolio_group_weight, 6),
+            "benchmark_weight": round(benchmark_group_weight, 6),
+            "portfolio_return": round(portfolio_group_return, 6),
+            "benchmark_return": round(benchmark_group_return, 6),
+            "allocation": round(allocation, 6),
+            "selection": round(selection, 6),
+            "interaction": round(interaction, 6),
+            "total": round(total, 6),
+        }
+
+    reconciliation_error = (
+        allocation_total + selection_total + interaction_total - active_return
+    )
+    return {
+        "version": "cairn-brinson-v1",
+        "basis": "Single-period arithmetic Brinson on full-sample mean monthly returns",
+        "start": str(returns.index.min().date()),
+        "end": str(returns.index.max().date()),
+        "months": int(len(returns)),
+        "groups": BRINSON_GROUPS,
+        "asset_returns": {
+            ticker: round(value, 6) for ticker, value in asset_returns.items()
+        },
+        "default_portfolio": portfolio,
+        "default_benchmark": benchmark,
+        "portfolio_return": round(portfolio_return, 6),
+        "benchmark_return": round(benchmark_return, 6),
+        "active_return": round(active_return, 6),
+        "rows": rows,
+        "totals": {
+            "allocation": round(allocation_total, 6),
+            "selection": round(selection_total, 6),
+            "interaction": round(interaction_total, 6),
+            "active_return": round(active_return, 6),
+            "reconciliation_error": round(reconciliation_error, 10),
+        },
+        "limitations": [
+            "Single-period arithmetic decomposition, not a compounded multi-period attribution.",
+            "Uses each asset's full-sample average monthly return for illustration.",
+            "Edits in the browser are session-only and are not uploaded or saved.",
+        ],
+    }
+
+
 def main() -> None:
     config = json.loads((ROOT / "configs" / "policy_v1.json").read_text(encoding="utf-8"))
     ledger = json.loads(
@@ -219,6 +319,12 @@ def main() -> None:
     yearly_returns = yearly_strategy_returns["L1 TAA"]
     signals = latest_signals(monthly, int(config["trend_lookback_months"])).round(4)
     proxy_screening = build_proxy_screening(monthly, returns, tickers)
+    holdings_brinson = build_holdings_brinson(
+        latest_weights.to_dict(),
+        config["benchmark_weights"],
+        returns,
+        tickers,
+    )
 
     image_dir = ROOT / "assets" / "img"
     image_dir.mkdir(parents=True, exist_ok=True)
@@ -278,6 +384,7 @@ def main() -> None:
         "yearly_returns_by_strategy": yearly_strategy_returns,
         "scenario_model": scenario_model,
         "proxy_screening": proxy_screening,
+        "holdings_brinson": holdings_brinson,
         "ticker_labels": config["tickers"],
         "notes": {
             "return_basis": "Adjusted-close total return, translated from USD to HKD without hedging.",

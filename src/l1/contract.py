@@ -157,6 +157,23 @@ def validate_results(results: dict[str, Any]) -> None:
             if not isinstance(asset["data_gaps"], list):
                 raise ValueError(f"{ticker} proxy data gaps must be a list.")
 
+    brinson = results.get("holdings_brinson")
+    if brinson is not None:
+        if not isinstance(brinson, dict) or brinson.get("version") != "cairn-brinson-v1":
+            raise ValueError("Holdings-based Brinson model is missing or has an unexpected version.")
+        if set(brinson.get("asset_returns", {})) != set(weights):
+            raise ValueError("Brinson asset returns must cover the portfolio universe.")
+        if set(brinson.get("default_portfolio", {})) != set(weights):
+            raise ValueError("Brinson portfolio holdings must cover the portfolio universe.")
+        if set(brinson.get("default_benchmark", {})) != set(weights):
+            raise ValueError("Brinson benchmark holdings must cover the portfolio universe.")
+        totals = brinson.get("totals", {})
+        required_totals = {"allocation", "selection", "interaction", "active_return", "reconciliation_error"}
+        if required_totals - set(totals):
+            raise ValueError("Brinson totals are incomplete.")
+        if abs(float(totals["reconciliation_error"])) > 1e-8:
+            raise ValueError("Brinson attribution does not reconcile.")
+
 
 def write_artifact_contract(
     path: str | Path,

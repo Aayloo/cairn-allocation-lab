@@ -280,3 +280,28 @@ curve bootstrapping or instrument pricing.
 The repository is MIT-licensed. This review used only the public README and
 release notes; no source code, data or visual assets were copied. Cairn’s
 scoring method and rejection logic are implemented locally.
+
+## 2026-12-24
+
+| Source | Observed pattern | Decision | Cairn application |
+| --- | --- | --- | --- |
+| `ranaroussi/quantstats` | Release `v0.0.86`, published 2026-09-27 under Apache-2.0, separates statistics, plots and reports, and its release highlights corrections that changed previously reported cross-column metrics; its README also distinguishes period-based analytics from trade-level records | Adapt | Add a holdings-based Brinson panel with editable portfolio and benchmark holdings, explicit single-period arithmetic basis and a visible reconciliation identity across allocation, selection, interaction and active mean monthly return |
+
+### Accepted local change
+
+- Added a four-sleeve holdings snapshot with editable portfolio and benchmark
+  percentage weights for all eight public proxies.
+- Computed within-group returns, allocation, selection and interaction effects
+  and reconciled their sum to portfolio-minus-benchmark mean monthly return.
+- Added weight-total, non-negative and per-input validation with explicit review
+  states instead of calculating on incomplete holdings.
+- Added a visible sector-level result table, signed effect totals and reset to the
+  current public paper portfolio versus the 60/40 proxy.
+- Kept edited holdings session-only and labeled the calculation as single-period
+  arithmetic rather than a linked multi-period attribution.
+
+### Reuse boundary
+
+QuantStats is Apache-2.0 licensed. This review used only the public README and
+release notes; no source code, data or visual assets were copied. Cairn’s
+holdings input, Brinson arithmetic and reconciliation UI are implemented locally.

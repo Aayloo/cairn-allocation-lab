@@ -981,6 +981,72 @@
             </p>
           </article>
 
+          <article class="panel brinson-panel" id="holdings-brinson" aria-labelledby="brinson-title">
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker">Holdings-based Brinson</span>
+                <h2 id="brinson-title">Separate allocation, selection and interaction</h2>
+              </div>
+              <span class="signal-chip signal-chip--pending" id="brinson-status">Checking</span>
+            </div>
+            <p class="panel-copy panel-copy--small">
+              Single-period arithmetic attribution using each proxy’s full-sample mean monthly
+              return. Edit portfolio and benchmark holdings to compare any public or illustrative
+              mix; edits stay in this page session and are never uploaded or saved.
+            </p>
+            <div class="brinson-summary">
+              <div><span>Allocation</span><strong id="brinson-allocation">—</strong><small>Group-weight decisions</small></div>
+              <div><span>Selection</span><strong id="brinson-selection">—</strong><small>Within-group mix</small></div>
+              <div><span>Interaction</span><strong id="brinson-interaction">—</strong><small>Weight and selection together</small></div>
+              <div><span>Active monthly return</span><strong id="brinson-active">—</strong><small>Portfolio minus benchmark</small></div>
+            </div>
+            <div class="brinson-toolbar">
+              <div>
+                <strong>Holdings snapshot</strong>
+                <small>Percent weights by proxy, grouped into four sleeves</small>
+              </div>
+              <button class="text-action" id="reset-brinson-holdings" type="button">Reset public holdings</button>
+            </div>
+            <div class="brinson-input-wrap">
+              <table>
+                <thead>
+                  <tr><th>Proxy</th><th>Group</th><th>Portfolio weight</th><th>Benchmark weight</th></tr>
+                </thead>
+                <tbody id="brinson-holdings"></tbody>
+              </table>
+            </div>
+            <div class="brinson-weight-totals">
+              <span>Portfolio total <strong id="brinson-portfolio-total">—</strong></span>
+              <span>Benchmark total <strong id="brinson-benchmark-total">—</strong></span>
+              <span>Portfolio mean monthly return <strong id="brinson-portfolio-return">—</strong></span>
+              <span>Benchmark mean monthly return <strong id="brinson-benchmark-return">—</strong></span>
+            </div>
+            <p class="brinson-message" id="brinson-message" role="status">—</p>
+            <div class="brinson-results-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Group</th>
+                    <th>Portfolio wt</th>
+                    <th>Benchmark wt</th>
+                    <th>Portfolio return</th>
+                    <th>Benchmark return</th>
+                    <th>Allocation</th>
+                    <th>Selection</th>
+                    <th>Interaction</th>
+                    <th>Total</th>
+                  </tr>
+                </thead>
+                <tbody id="brinson-results"></tbody>
+              </table>
+            </div>
+            <p class="brinson-limitations">
+              This reconciles the average-month active return arithmetically. It is not a linked
+              multi-period attribution and does not model trading costs, timing or currency
+              hedging.
+            </p>
+          </article>
+
           <article class="panel">
             <div class="panel-head">
               <div>

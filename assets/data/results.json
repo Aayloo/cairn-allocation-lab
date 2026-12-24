@@ -488,6 +488,118 @@
       }
     }
   },
+  "holdings_brinson": {
+    "version": "cairn-brinson-v1",
+    "basis": "Single-period arithmetic Brinson on full-sample mean monthly returns",
+    "start": "2008-06-30",
+    "end": "2026-10-31",
+    "months": 221,
+    "groups": {
+      "Equity": [
+        "SPY",
+        "VEA",
+        "EEM"
+      ],
+      "Duration & credit": [
+        "IEF",
+        "LQD"
+      ],
+      "Real assets": [
+        "GLD",
+        "DBC"
+      ],
+      "Cash": [
+        "BIL"
+      ]
+    },
+    "asset_returns": {
+      "SPY": 0.010305,
+      "VEA": 0.005716,
+      "EEM": 0.004596,
+      "IEF": 0.002442,
+      "LQD": 0.003574,
+      "GLD": 0.007812,
+      "DBC": 0.001566,
+      "BIL": 0.001097
+    },
+    "default_portfolio": {
+      "SPY": 0.20107289540216391,
+      "VEA": 0.09945941333077636,
+      "EEM": 0.09358417973712993,
+      "IEF": 0.2043459622339921,
+      "LQD": 0.15312784544305308,
+      "GLD": 0.09644623272097946,
+      "DBC": 0.051986917521332734,
+      "BIL": 0.09997655361057234
+    },
+    "default_benchmark": {
+      "SPY": 0.6,
+      "VEA": 0.0,
+      "EEM": 0.0,
+      "IEF": 0.4,
+      "LQD": 0.0,
+      "GLD": 0.0,
+      "DBC": 0.0,
+      "BIL": 0.0
+    },
+    "portfolio_return": 0.005061,
+    "benchmark_return": 0.00716,
+    "active_return": -0.002098,
+    "rows": {
+      "Equity": {
+        "portfolio_weight": 0.394116,
+        "benchmark_weight": 0.6,
+        "portfolio_return": 0.007791,
+        "benchmark_return": 0.010305,
+        "allocation": -0.000648,
+        "selection": -0.001508,
+        "interaction": 0.000518,
+        "total": -0.001638
+      },
+      "Duration & credit": {
+        "portfolio_weight": 0.357474,
+        "benchmark_weight": 0.4,
+        "portfolio_return": 0.002927,
+        "benchmark_return": 0.002442,
+        "allocation": 0.000201,
+        "selection": 0.000194,
+        "interaction": -2.1e-05,
+        "total": 0.000374
+      },
+      "Real assets": {
+        "portfolio_weight": 0.148433,
+        "benchmark_weight": 0.0,
+        "portfolio_return": 0.005625,
+        "benchmark_return": 0.0,
+        "allocation": -0.001063,
+        "selection": 0.0,
+        "interaction": 0.000835,
+        "total": -0.000228
+      },
+      "Cash": {
+        "portfolio_weight": 0.099977,
+        "benchmark_weight": 0.0,
+        "portfolio_return": 0.001097,
+        "benchmark_return": 0.0,
+        "allocation": -0.000716,
+        "selection": 0.0,
+        "interaction": 0.00011,
+        "total": -0.000606
+      }
+    },
+    "totals": {
+      "allocation": -0.002225,
+      "selection": -0.001314,
+      "interaction": 0.001441,
+      "active_return": -0.002098,
+      "reconciliation_error": 0.0
+    },
+    "limitations": [
+      "Single-period arithmetic decomposition, not a compounded multi-period attribution.",
+      "Uses each asset's full-sample average monthly return for illustration.",
+      "Edits in the browser are session-only and are not uploaded or saved."
+    ]
+  },
   "ticker_labels": {
     "SPY": "US large-cap equity",
     "VEA": "Developed ex-US equity",

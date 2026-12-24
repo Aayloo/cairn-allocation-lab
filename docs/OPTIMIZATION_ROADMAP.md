@@ -27,8 +27,8 @@ and product reliability rather than adding more top-level pages.
 | Complete | Insurance constraint layer | Add duration gaps, liquidity floors and capital-style constraints |
 | Complete | Fixed-income and FX analytics | Expose curve, duration, credit-spread and currency sensitivities |
 | Complete | Manager research screening | Compare public fund proxies on process, risk, drawdown and consistency |
-| Next | Holdings-based Brinson attribution | Separate allocation and selection when holdings are available |
-| Planned | Factor exposure decomposition | Add transparent equity, rates, credit and FX factor lenses |
+| Complete | Holdings-based Brinson attribution | Separate allocation and selection when holdings are available |
+| Next | Factor exposure decomposition | Add transparent equity, rates, credit and FX factor lenses |
 | Planned | Walk-forward validation lab | Replace one full-sample demonstration with rolling out-of-sample evidence |
 | Planned | Evidence-change monitor | Detect source revisions, stale data and broken evidence references |
 | Planned | Performance and loading | Budget JavaScript, fonts, chart rendering and interaction latency |
